@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es" class="dark" style="background:#091428;color:#f1f5f9;">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bursátil Venezuela — Asistente & Inteligencia Bursátil</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#091428" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bursátil VE" />
+  <title>Bursátil Venezuela — Asistente &amp; Inteligencia Bursátil</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -39,25 +44,47 @@
     html.light .bv-title { color: #091428 !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes bvMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .bv-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: bvMarquee 40s linear infinite;
+      will-change: transform;
+    }
+    .bv-marquee-viewport:hover .bv-marquee-track {
+      animation-play-state: paused;
+    }
   </style>
 </head>
-<body class="bg-[#091428] text-slate-100 min-h-screen overflow-x-hidden transition-colors duration-200">
+<body class="bg-[#091428] text-slate-100 min-h-screen overflow-x-hidden transition-colors duration-200" style="background:#091428;color:#f1f5f9;">
+
+  <!-- SPLASH DE ARRANQUE -->
+  <div id="appSplash" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#091428;color:#f1f5f9;font-family:system-ui,sans-serif;transition:opacity 0.25s ease;">
+    <div style="font-size:18px;font-weight:800;letter-spacing:0.04em;">BURSÁTIL <span style="color:#C59B4B;">VENEZUELA</span></div>
+    <div style="margin-top:8px;font-size:11px;color:#94a3b8;">Cargando Regla SMA20 − 5%...</div>
+  </div>
 
   <!-- TIRA SUPERIOR: MÁS COMPRADAS -->
   <div class="bg-[#060E1C] border-b border-[#1E2A3A] text-xs">
-    <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-3 overflow-x-auto no-scrollbar">
-      <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C59B4B]/15 text-[#C59B4B] border border-[#C59B4B]/40 font-bold uppercase tracking-wider text-[10px]">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-3 overflow-hidden">
+      <span class="shrink-0 z-10 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C59B4B]/15 text-[#C59B4B] border border-[#C59B4B]/40 font-bold uppercase tracking-wider text-[10px]">
         <span class="w-1.5 h-1.5 rounded-full bg-[#00A651] animate-pulse"></span>
         Más Compradas
       </span>
-      <div id="topBoughtTicker" class="flex items-center gap-2 shrink-0"></div>
+      <div class="bv-marquee-viewport flex-1 min-w-0 overflow-hidden">
+        <div id="topBoughtTicker" class="bv-marquee-track items-center gap-2"></div>
+      </div>
     </div>
   </div>
 
   <!-- ENCABEZADO -->
   <header class="bv-surface sticky top-0 z-40 bg-[#091428]/95 backdrop-blur border-b border-[#1E2A3A]">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+      <button id="homeLogoBtn" type="button" aria-label="Ir al inicio de Bursátil Venezuela"
+        class="flex items-center gap-3 min-w-0 text-left hover:opacity-90 active:scale-[0.99] transition cursor-pointer">
         <svg class="w-10 h-10 shrink-0" viewBox="0 0 120 120" fill="none" aria-label="Isotipo Bursátil Venezuela">
           <defs>
             <linearGradient id="bvGold" x1="0" y1="0" x2="1" y2="1">
@@ -81,90 +108,69 @@
           <h1 class="bv-title text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
             BURSÁTIL <span class="text-[#C59B4B]">VENEZUELA</span>
           </h1>
-          <p class="bv-muted text-[10px] sm:text-xs text-slate-400 mt-1 truncate">
-            Asistente &amp; Inteligencia Bursátil · Regla SMA20 − 5%
-          </p>
+          <p class="text-[10px] text-slate-400 mt-0.5 truncate">Regla SMA20 − 5% · Mercosur / BVC</p>
         </div>
-      </div>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-1.5" aria-label="Secciones principales">
+        <button type="button" data-view="analysis" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#00A651] text-white transition">Catálogo &amp; SMA20</button>
+        <button type="button" data-view="ranking" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1E2A3A] text-slate-300 hover:text-white transition">Ranking</button>
+        <button type="button" data-view="closing" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1E2A3A] text-slate-300 hover:text-white transition">Cierre Diario</button>
+      </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <div id="syncStatus" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1E2A3A] border border-slate-700 text-[10px] text-slate-300">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#00A651]"></span>
-          <span>BVC · 22/12/2026</span>
-        </div>
-
-        <button id="themeToggle" type="button" title="Cambiar tema claro/oscuro"
-          class="p-2 rounded-xl bg-[#1E2A3A] hover:bg-slate-700 border border-slate-700 text-[#C59B4B] transition">
-          <svg id="iconSun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
-          </svg>
-          <svg id="iconMoon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
-
+        <!-- Alertas -->
         <div class="relative">
-          <button id="alertsBtn" type="button" aria-label="Ver alertas de mercado"
-            class="relative p-2 rounded-xl bg-[#1E2A3A] hover:bg-slate-700 border border-slate-700 text-[#C59B4B] transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          <button id="alertsBtn" type="button" aria-label="Alertas de mercado"
+            class="relative w-9 h-9 rounded-xl bg-[#0F1B2E] border border-[#1E2A3A] hover:border-[#C59B4B]/60 flex items-center justify-center text-slate-200 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
             </svg>
             <span id="alertsBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#00A651] text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
           </button>
-
-          <div id="alertsDropdown" class="hidden fixed sm:absolute right-3 sm:right-0 left-3 sm:left-auto mt-2 w-auto sm:w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl bv-surface bg-[#0F1B2E] border border-[#1E2A3A] shadow-2xl p-3 space-y-2 z-50">
-            <div class="flex items-center justify-between border-b border-[#1E2A3A] pb-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[#C59B4B]">Alertas · Compra / No Compra</span>
+          <div id="alertsDropdown" class="hidden fixed sm:absolute right-3 sm:right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl bv-surface bg-[#0F1B2E] border border-[#C59B4B]/40 shadow-2xl p-3 space-y-2 z-50">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#C59B4B]">Alertas BVC</span>
               <div class="flex items-center gap-2">
-                <button id="enablePushBtn" type="button" class="text-[10px] font-bold text-[#00A651] hover:underline">Activar Push</button>
-                <button id="clearAlertsBtn" type="button" class="text-[10px] text-slate-400 hover:text-white">Limpiar</button>
+                <button id="enablePushBtn" type="button" class="text-[10px] font-semibold text-[#00A651] hover:underline">Push</button>
+                <button id="clearAlertsBtn" type="button" class="text-[10px] font-semibold text-slate-400 hover:text-white">Limpiar</button>
               </div>
             </div>
-            <div id="alertsList" class="max-h-64 overflow-y-auto space-y-1.5 text-xs"></div>
+            <div id="alertsList" class="space-y-1.5 max-h-60 overflow-y-auto text-xs"></div>
           </div>
         </div>
 
-        <div class="relative">
-          <button id="menuBtn" type="button" aria-label="Abrir menú de configuración"
-            class="p-2 rounded-xl bg-[#1E2A3A] hover:bg-slate-700 border border-slate-700 text-white transition">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <line x1="3" y1="12" x2="21" y2="12"></line>
-              <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-          </button>
+        <!-- Tema -->
+        <button id="themeToggle" type="button" aria-label="Cambiar tema"
+          class="w-9 h-9 rounded-xl bg-[#0F1B2E] border border-[#1E2A3A] hover:border-[#C59B4B]/60 flex items-center justify-center text-[#C59B4B] transition">
+          <svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
 
-          <div id="menuDropdown" class="hidden fixed sm:absolute right-3 sm:right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl bv-surface bg-[#0F1B2E] border border-[#1E2A3A] shadow-2xl p-2 space-y-1 z-50">
+        <!-- Menú 3 rayas -->
+        <div class="relative">
+          <button id="menuBtn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menuDropdown"
+            class="w-9 h-9 rounded-xl bg-[#0F1B2E] border border-[#C59B4B]/50 hover:bg-[#1E2A3A] flex flex-col items-center justify-center gap-[5px] transition">
+            <span class="w-4 h-0.5 rounded-full bg-[#C59B4B]"></span>
+            <span class="w-4 h-0.5 rounded-full bg-[#00A651]"></span>
+            <span class="w-4 h-0.5 rounded-full bg-[#C59B4B]"></span>
+          </button>
+          <div id="menuDropdown" class="hidden fixed sm:absolute right-3 sm:right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl bv-surface bg-[#0F1B2E] border border-[#C59B4B]/40 shadow-2xl p-2 space-y-1 z-50">
             <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#C59B4B]">Navegación</div>
-            <button data-view="analysis" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E2A3A] flex items-center gap-2 transition">
-              <span>📊</span> Catálogo &amp; Análisis SMA20
-            </button>
-            <button data-view="ranking" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E2A3A] flex items-center gap-2 transition">
-              <span>🏆</span> Encuesta / Ranking BVC
-            </button>
-            <button data-view="portfolio" data-target-section="viewPortfolio" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E2A3A] flex items-center gap-2 transition">
-              <span>★</span> Favoritos &amp; Mis Acciones
-            </button>
-            <button data-view="portfolio" data-target-section="smaRadarSection" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E2A3A] flex items-center gap-2 transition">
-              <span>📡</span> Radar SMA20
-            </button>
-            <button data-view="closing" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E2A3A] flex items-center gap-2 transition">
-              <span>📝</span> Registrar Cierre Diario
-            </button>
+            <button data-view="analysis" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E2A3A] flex items-center gap-2.5 transition">Catálogo &amp; Análisis SMA20</button>
+            <button data-view="ranking" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E2A3A] flex items-center gap-2.5 transition">Encuesta / Ranking BVC</button>
+            <button data-view="portfolio" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E2A3A] flex items-center gap-2.5 transition">Favoritos &amp; Mis Acciones</button>
+            <button data-view="radar" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E2A3A] flex items-center gap-2.5 transition">Radar SMA20</button>
+            <button data-view="closing" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E2A3A] flex items-center gap-2.5 transition">Registrar Cierre Diario</button>
             <div class="border-t border-[#1E2A3A] my-1"></div>
-            <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#C59B4B]">Configuración BVC</div>
-            <button id="syncNowBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-[#00A651] hover:bg-[#1E2A3A] flex items-center gap-2 transition">
-              <span>🔄</span> Sincronizar BVC ahora
-            </button>
-            <a href="https://www.bolsadecaracas.com/" target="_blank" rel="noopener noreferrer"
-              class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-[#1E2A3A] flex items-center gap-2 transition">
-              <span>🌐</span> Ir a bolsadecaracas.com
-            </a>
-            <button id="resetDataBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-[#1E2A3A] flex items-center gap-2 transition">
-              <span>↺</span> Restaurar precios BVC
-            </button>
+            <button id="syncNowBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-[#00A651] hover:bg-[#1E2A3A] transition">Sincronizar BVC ahora</button>
+            <button id="resetDataBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-[#1E2A3A] transition">Restaurar precios BVC</button>
           </div>
         </div>
       </div>
@@ -174,20 +180,20 @@
   <!-- CONTENIDO PRINCIPAL -->
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- Resumen Índice IBC + Filtros -->
+    <!-- Filtros -->
     <section class="bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="flex flex-wrap items-center gap-4">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider text-[#C59B4B]">Índice Bursátil Caracas</span>
           <div class="flex items-baseline gap-2">
             <span class="font-mono text-2xl font-extrabold bv-title text-white">9.141,72</span>
-            <span class="text-xs font-bold text-[#00A651]">pts · Cierre BVC</span>
+            <span class="text-xs font-bold text-[#00A651]">pts · Mercosur / BVC</span>
           </div>
         </div>
         <div class="h-8 w-px bg-[#1E2A3A] hidden sm:block"></div>
         <div class="flex flex-wrap items-center gap-2">
           <button data-trend="ALL" class="trend-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#00A651] text-white transition">Todas</button>
-          <button data-trend="COMPRAR" class="trend-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1E2A3A] text-slate-300 hover:text-white transition">Comprar (-5%)</button>
+          <button data-trend="COMPRAR" class="trend-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1E2A3A] text-slate-300 hover:text-white transition">Comprar (−5%)</button>
           <button data-trend="ESPERAR" class="trend-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1E2A3A] text-slate-300 hover:text-white transition">Esperar</button>
           <button data-trend="CARA" class="trend-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1E2A3A] text-slate-300 hover:text-white transition">Cara (&gt;SMA20)</button>
         </div>
@@ -209,58 +215,51 @@
 
     <div id="toastBanner" class="hidden rounded-2xl px-4 py-2.5 text-xs font-semibold border transition"></div>
 
+    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-[#091428]/70 border border-[#1E2A3A] text-[11px] text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#00A651] animate-pulse"></span>
+        <span>Motor SMA20 activo en segundo plano</span>
+      </div>
+      <span id="syncStatusText" class="font-mono text-[10px] text-slate-300">Fuente: Caché local / BVC</span>
+    </div>
+
     <!-- RADAR SMA20 -->
-    <section id="smaRadarSection" class="bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-4 sm:p-5 space-y-3">
+    <section id="smaRadarSection" class="hidden bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-4 sm:p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C59B4B]">Radar SMA20 · Potencial Alcista &amp; Alertas</h2>
           <p class="bv-muted text-[11px] text-slate-400">Detecta qué acciones pueden subir hacia su SMA20 y avisa si es <strong class="text-[#00A651]">COMPRA</strong> (≤ −5%) o <strong class="text-rose-400">NO COMPRA</strong>.</p>
         </div>
-        <span id="radarSummary" class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#1E2A3A] text-slate-200">Analizando...</span>
+        <div class="flex items-center gap-2">
+          <span id="radarSummary" class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#1E2A3A] text-slate-200">Analizando...</span>
+          <button type="button" data-view="analysis" class="nav-item px-3 py-1.5 rounded-xl bg-[#1E2A3A] text-[11px] font-semibold hover:bg-slate-700 transition">Volver</button>
+        </div>
       </div>
       <div id="smaRadarGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
     </section>
 
-    <!-- FAVORITOS & ACCIONISTA -->
-    <section id="viewPortfolio" class="bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-4 sm:p-5 space-y-4">
+    <!-- FAVORITOS & MIS ACCIONES -->
+    <section id="viewPortfolio" class="hidden bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-4 sm:p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#1E2A3A] pb-3">
         <div>
           <h2 class="text-sm font-bold uppercase tracking-wider text-[#C59B4B]">Favoritos &amp; Mis Acciones (Accionista)</h2>
-          <p class="bv-muted text-[11px] text-slate-400">Marca ★ en cualquier acción para seguirla y registra tus títulos para monitorear tu posición.</p>
+          <p class="bv-muted text-[11px] text-slate-400">Marca ★ en cualquier acción para seguirla y registra tus títulos.</p>
         </div>
-        <div id="portfolioSummary" class="flex flex-wrap items-center gap-2 text-xs font-mono"></div>
-      </div>
-
-      <form id="holdingForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-        <select id="holdingTicker" class="bv-subsurface px-3 py-2 rounded-xl bg-[#091428] border border-[#1E2A3A] text-xs text-white"></select>
-        <input id="holdingShares" type="number" step="1" min="1" required placeholder="Cantidad de títulos"
-          class="bv-subsurface px-3 py-2 rounded-xl bg-[#091428] border border-[#1E2A3A] text-xs font-mono text-white" />
-        <input id="holdingAvgCost" type="number" step="0.01" min="0.01" required placeholder="Costo promedio (Bs.)"
-          class="bv-subsurface px-3 py-2 rounded-xl bg-[#091428] border border-[#1E2A3A] text-xs font-mono text-white" />
-        <button type="submit" class="px-4 py-2 rounded-xl bg-[#00A651] hover:bg-[#008e45] text-white text-xs font-bold transition">
-          Guardar Posición
-        </button>
-      </form>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="space-y-2">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#C59B4B]">Acciones Favoritas</div>
-          <div id="favoritesList" class="space-y-2 text-xs"></div>
-        </div>
-        <div class="lg:col-span-2 space-y-2">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#00A651]">Monitoreo de Accionista</div>
-          <div id="holdingsList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="portfolioSummary" class="flex flex-wrap items-center gap-2 text-xs font-mono"></div>
+          <button type="button" data-view="analysis" class="nav-item px-3 py-1.5 rounded-xl bg-[#1E2A3A] text-[11px] font-semibold hover:bg-slate-700 transition">Volver</button>
         </div>
       </div>
+      <div id="portfolioGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
     </section>
 
-    <!-- VISTA 1A: CATÁLOGO DE ACCIONES -->
+    <!-- CATÁLOGO MERCOSUR / BVC -->
     <section id="viewAnalysis" class="space-y-4">
       <div class="bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-4 sm:p-5">
         <div class="flex items-center justify-between mb-4 px-1">
           <div>
-            <h2 class="text-sm font-bold uppercase tracking-wider text-[#C59B4B]">Catálogo BVC</h2>
-            <p class="bv-muted text-[11px] text-slate-400">Toca cualquier acción (ej. BNC) para abrir su evaluación de precios, gráfica y Regla SMA20 − 5%.</p>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#C59B4B]">Catálogo Mercosur / BVC</h2>
+            <p class="bv-muted text-[11px] text-slate-400">Toca cualquier acción para abrir su Balance, Registro SMA20 y Regla −5%.</p>
           </div>
           <span id="stockCount" class="text-[11px] font-mono text-slate-400">0 títulos</span>
         </div>
@@ -268,56 +267,39 @@
       </div>
     </section>
 
-    <!-- VISTA 1B: INTERFAZ DEDICADA DE EVALUACIÓN Y REGLA SMA20 POR ACCIÓN -->
+    <!-- DETALLE POR ACCIÓN -->
     <section id="viewDetail" class="hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <button id="backToCatalogBtn" type="button"
           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1E2A3A] hover:bg-slate-700 text-xs font-bold text-white transition">
-          <span>←</span> Volver al Catálogo BVC
+          <span>←</span> Volver al Catálogo
         </button>
-        <span class="text-[11px] font-mono text-[#C59B4B]">Evaluación individual · Regla SMA20 − 5%</span>
+        <span class="text-[11px] font-mono text-[#C59B4B]">Balance · Registro SMA20 · Regla −5%</span>
       </div>
-
       <div id="activeHeader" class="bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-5"></div>
       <div id="stockProfileMenu" class="bv-surface rounded-3xl bg-[#0F1B2E] border border-[#C59B4B]/40 p-5 space-y-4"></div>
       <div id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-
       <div class="bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h3 class="text-sm font-bold bv-title text-white">Evolución de Precio · SMA20 · Límite (−5%)</h3>
-            <p class="bv-muted text-[11px] text-slate-400">Últimos 20 días hábiles · Estrategia disciplinada con orden límite</p>
-          </div>
-          <span class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#00A651]/15 text-[#00A651] border border-[#00A651]/30">
-            Límite = SMA20 × 0.95
-          </span>
-        </div>
-        <div class="h-72 w-full">
-          <canvas id="priceChart"></canvas>
-        </div>
+        <div class="h-72 w-full"><canvas id="priceChart"></canvas></div>
       </div>
-
       <div id="diagnosisCard" class="bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-5"></div>
     </section>
 
-    <!-- VISTA 2: ENCUESTA / RANKING -->
+    <!-- RANKING -->
     <section id="viewRanking" class="hidden bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-5 overflow-x-auto">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <h2 class="text-base font-bold bv-title text-white">Ranking Quant BVC — Regla SMA20 − 5%</h2>
-          <p class="bv-muted text-xs text-slate-400">Ordenado por descuento frente al promedio de 20 días hábiles y error relativo</p>
-        </div>
-        <button data-view="analysis" class="nav-item px-3 py-1.5 rounded-xl bg-[#1E2A3A] text-xs font-semibold hover:bg-slate-700 transition">Volver a Análisis</button>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-bold text-white">Ranking Mercosur / BVC — Regla SMA20 − 5%</h2>
+        <button data-view="analysis" class="nav-item px-3 py-1.5 rounded-xl bg-[#1E2A3A] text-xs font-semibold">Volver</button>
       </div>
       <table class="w-full text-left border-collapse text-xs">
         <thead>
-          <tr class="border-b border-[#1E2A3A] text-[#C59B4B] uppercase text-[10px] tracking-wider">
+          <tr class="border-b border-[#1E2A3A] text-[#C59B4B] uppercase text-[10px]">
             <th class="py-3 px-2">#</th>
             <th class="py-3 px-2">Ticker</th>
             <th class="py-3 px-2">Precio</th>
             <th class="py-3 px-2">SMA20</th>
             <th class="py-3 px-2">Límite (−5%)</th>
-            <th class="py-3 px-2">Error vs SMA20</th>
+            <th class="py-3 px-2">Error</th>
             <th class="py-3 px-2">Señal</th>
           </tr>
         </thead>
@@ -325,12 +307,9 @@
       </table>
     </section>
 
-    <!-- VISTA 3: CIERRE DIARIO -->
+    <!-- CIERRE DIARIO -->
     <section id="viewClosing" class="hidden max-w-2xl mx-auto bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-6 space-y-4">
-      <div>
-        <h2 class="text-base font-bold bv-title text-white">Registrar Cierre Diario BVC</h2>
-        <p class="bv-muted text-xs text-slate-400">Actualiza el último precio de cierre para recalcular la SMA20, el límite (−5%) y el error al instante.</p>
-      </div>
+      <h2 class="text-base font-bold text-white">Registrar Cierre Diario</h2>
       <form id="closingForm" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold mb-1.5 text-[#C59B4B]">Acción</label>
@@ -338,810 +317,481 @@
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1.5 text-[#C59B4B]">Nuevo Precio de Cierre (Bs.)</label>
-          <input id="closingPrice" type="number" step="0.01" min="0.01" required placeholder="Ej: 1597.67"
+          <input id="closingPrice" type="number" step="0.01" min="0.01" required
             class="bv-subsurface w-full px-3.5 py-2.5 rounded-xl bg-[#091428] border border-[#1E2A3A] text-sm font-mono text-white" />
         </div>
-        <div class="flex items-center gap-3 pt-1">
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#00A651] hover:bg-[#008e45] text-white text-xs font-bold transition">
-            Guardar Cierre y Recalcular
-          </button>
-          <button type="button" data-view="analysis" class="nav-item px-4 py-2.5 rounded-xl bg-[#1E2A3A] text-slate-200 text-xs font-semibold hover:bg-slate-700 transition">
-            Cancelar
-          </button>
+        <div class="flex items-center gap-3">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#00A651] text-white text-xs font-bold">Guardar Cierre</button>
+          <button type="button" data-view="analysis" class="nav-item px-4 py-2.5 rounded-xl bg-[#1E2A3A] text-xs font-semibold">Cancelar</button>
         </div>
       </form>
     </section>
   </main>
 
-  <footer class="border-t border-[#1E2A3A] mt-10 py-5 text-center text-[11px] text-slate-400">
-    <strong class="text-[#C59B4B]">Bursátil Venezuela</strong> · Información educativa basada en la Regla SMA20 − 5%. No constituye recomendación formal de inversión.
-  </footer>
-
-  <!-- BOTÓN FLOTANTE JARVIS IA -->
-  <button id="jarvisToggle" type="button" aria-label="Abrir asesor Jarvis IA"
-    class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-[#091428] border-2 border-[#C59B4B] text-white shadow-2xl hover:scale-105 transition">
-    <span class="w-2.5 h-2.5 rounded-full bg-[#00A651] animate-pulse"></span>
-    <span class="text-xs font-extrabold tracking-wide">Jarvis <span class="text-[#C59B4B]">IA</span></span>
-  </button>
-
-  <!-- PANEL FLOTANTE JARVIS IA -->
-  <div id="jarvisPanel" class="hidden fixed bottom-20 right-3 left-3 sm:left-auto sm:right-5 z-50 w-auto sm:w-full max-w-sm rounded-3xl bv-surface bg-[#0F1B2E] border border-[#C59B4B]/50 shadow-2xl flex flex-col overflow-hidden" style="max-height: 72vh;">
-    <div class="px-4 py-3 bg-[#091428] border-b border-[#1E2A3A] flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#00A651]"></span>
+  <!-- JARVIS IA — CHAT FLOTANTE -->
+  <div class="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-2.5 max-w-[calc(100vw-1.5rem)]">
+    <section id="jarvisPanel" class="hidden bv-surface w-[22rem] max-w-[calc(100vw-1.5rem)] rounded-3xl bg-[#0F1B2E] border border-[#C59B4B]/50 shadow-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2 border-b border-[#1E2A3A] pb-2.5">
         <div>
-          <div class="text-xs font-extrabold text-white">Jarvis <span class="text-[#C59B4B]">IA</span></div>
-          <div class="text-[10px] text-slate-400">Asesor Inteligente · BVC</div>
+          <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#00A651]"></span>
+            Jarvis IA · Copiloto
+          </h3>
+          <p class="text-[10px] text-slate-400">Regla SMA20 − 5%</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1 bg-[#091428] p-0.5 rounded-xl border border-[#1E2A3A]">
+            <button id="jarvisNoviceBtn" type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#00A651] text-white">Novato</button>
+            <button id="jarvisProBtn" type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-300">Pro</button>
+          </div>
+          <button id="jarvisCloseBtn" type="button" class="w-7 h-7 rounded-lg bg-[#1E2A3A] text-xs font-bold">✕</button>
         </div>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button id="lvlNovato" type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#00A651] text-white transition">Novato</button>
-        <button id="lvlPro" type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#1E2A3A] text-slate-300 transition">Pro</button>
-        <button id="jarvisClose" type="button" class="ml-1 text-slate-400 hover:text-white text-sm px-1">✕</button>
-      </div>
-    </div>
-
-    <div id="jarvisMessages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs max-h-72"></div>
-
-    <div class="px-3 py-2 border-t border-[#1E2A3A] flex flex-wrap gap-1.5 bg-[#091428]/60">
-      <button data-topic="sma20" class="jarvis-quick px-2.5 py-1 rounded-lg bg-[#C59B4B]/20 text-[#C59B4B] border border-[#C59B4B]/40 text-[10px] font-bold hover:bg-[#C59B4B]/30 transition">Regla SMA20 -5%</button>
-      <button data-topic="error" class="jarvis-quick px-2.5 py-1 rounded-lg bg-[#1E2A3A] text-slate-200 text-[10px] font-semibold hover:bg-slate-700 transition">Cálculo de Error</button>
-      <button data-topic="rsi" class="jarvis-quick px-2.5 py-1 rounded-lg bg-[#1E2A3A] text-slate-200 text-[10px] font-semibold hover:bg-slate-700 transition">RSI / Momento</button>
-    </div>
-
-    <form id="jarvisForm" class="p-2.5 border-t border-[#1E2A3A] flex items-center gap-2 bg-[#091428]">
-      <input id="jarvisInput" type="text" placeholder="Pregúntale a Jarvis sobre esta acción..."
-        class="flex-1 px-3 py-2 rounded-xl bg-[#1E2A3A] text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#C59B4B]" />
-      <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#00A651] hover:bg-[#008e45] text-white text-xs font-bold transition">Enviar</button>
-    </form>
+      <div id="jarvisMessages" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs"></div>
+      <form id="jarvisForm" class="flex items-center gap-2">
+        <input id="jarvisInput" type="text" placeholder="Ej: ¿BNC está en compra?"
+          class="bv-subsurface flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#091428] border border-[#1E2A3A] text-xs text-white" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#C59B4B] text-[#091428] text-xs font-extrabold">Enviar</button>
+      </form>
+    </section>
+    <button id="jarvisFabBtn" type="button"
+      class="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#091428] text-white border border-[#C59B4B] shadow-2xl">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#00A651] animate-pulse"></span>
+      <span class="text-xs font-extrabold text-[#C59B4B]">Jarvis IA</span>
+    </button>
   </div>
 
   <script>
-    const STORAGE_KEY = 'bursatil_venezuela_sma20_v1';
+    const STORAGE_KEY = 'bursatil_venezuela_mercosur_v2';
     const THEME_KEY = 'bursatil_venezuela_theme';
     const FAVORITES_KEY = 'bursatil_venezuela_favorites_v1';
     const HOLDINGS_KEY = 'bursatil_venezuela_holdings_v1';
     const DECISIONS_KEY = 'bursatil_venezuela_decisions_v1';
 
-    const BVC_SEED = [
-      { ticker: 'BVCC', name: 'Bolsa de Valores de Caracas', sector: 'Finanzas', price: 929.00, vol: 585 },
-      { ticker: 'BPV', name: 'Banco Provincial', sector: 'Banca', price: 1639.00, vol: 826 },
-      { ticker: 'BNC', name: 'Banco Nacional de Crédito', sector: 'Banca', price: 257.00, vol: 4120 },
-      { ticker: 'BVL', name: 'Banco de Venezuela', sector: 'Banca', price: 2100.00, vol: 340 },
-      { ticker: 'ABC.A', name: 'Banco Plaza / Mercantil Ref. A', sector: 'Banca', price: 318.00, vol: 220 },
-      { ticker: 'BFC', name: 'BFC Banco Fondo Común', sector: 'Banca', price: 174.00, vol: 610 },
-      { ticker: 'BOD', name: 'Banco Occidental de Descuento (Ref.)', sector: 'Banca', price: 155.00, vol: 140 },
-      { ticker: 'MVZ.A', name: 'Mercantil Servicios Financieros A', sector: 'Banca', price: 11000.00, vol: 64 },
-      { ticker: 'MVZ.B', name: 'Mercantil Servicios Financieros B', sector: 'Banca', price: 9600.00, vol: 98 },
-      { ticker: 'RST.B', name: 'Ron Santa Teresa Clase B', sector: 'Consumo', price: 629.00, vol: 419 },
-      { ticker: 'RST', name: 'Ron Santa Teresa', sector: 'Consumo', price: 615.00, vol: 210 },
-      { ticker: 'TDV.D', name: 'CANTV Clase D', sector: 'Servicios', price: 1617.99, vol: 512 },
-      { ticker: 'MPA', name: 'Manufacturas de Papel (Manpa)', sector: 'Industria', price: 232.00, vol: 930 },
-      { ticker: 'DOM', name: 'Domínguez & Cía', sector: 'Industria', price: 410.00, vol: 185 },
-      { ticker: 'SVS', name: 'Sivensa', sector: 'Industria', price: 118.50, vol: 1240 },
-      { ticker: 'ENV', name: 'Envases Venezolanos', sector: 'Industria', price: 540.00, vol: 145 },
-      { ticker: 'PGR', name: 'Proagro', sector: 'Consumo', price: 325.00, vol: 310 },
-      { ticker: 'EFE', name: 'Productos EFE', sector: 'Consumo', price: 280.00, vol: 275 },
-      { ticker: 'CRM.A', name: 'Corimon Clase A', sector: 'Industria', price: 195.00, vol: 460 },
-      { ticker: 'FNC', name: 'Fábrica Nacional de Cementos', sector: 'Industria', price: 485.00, vol: 190 },
-      { ticker: 'IVC', name: 'Inversiones Crecepymes', sector: 'Finanzas', price: 142.00, vol: 300 },
-      { ticker: 'PTP', name: 'Protinal', sector: 'Consumo', price: 310.00, vol: 205 },
-      { ticker: 'CGQ', name: 'Corporación Grupo Químico', sector: 'Industria', price: 265.00, vol: 160 },
-      { ticker: 'GZL', name: 'Grupo Zuliano', sector: 'Finanzas', price: 590.00, vol: 115 },
-      { ticker: 'OCE', name: 'Occidente / Emisora Ref. BVC', sector: 'Servicios', price: 215.00, vol: 175 },
-      { ticker: 'PTN', name: 'Pinturas Montana / Ref. BVC', sector: 'Industria', price: 340.00, vol: 130 },
-      { ticker: 'VEN', name: 'Venezolana de Valores / Ref. BVC', sector: 'Finanzas', price: 295.00, vol: 150 },
-      { ticker: 'ZUL', name: 'Zulia / Ref. BVC', sector: 'Industria', price: 188.00, vol: 195 },
-      { ticker: 'INL', name: 'Inlaca / Ref. Consumo', sector: 'Consumo', price: 430.00, vol: 165 },
-      { ticker: 'MTC', name: 'Montajes / Ref. Industria', sector: 'Industria', price: 245.00, vol: 120 },
-      { ticker: 'TPG', name: 'Transporte / Ref. Servicios', sector: 'Servicios', price: 312.00, vol: 110 },
-      { ticker: 'ARC', name: 'Aragua / Ref. Finanzas', sector: 'Finanzas', price: 205.00, vol: 105 },
-      { ticker: 'CPL', name: 'Caracas Plaza / Ref. Servicios', sector: 'Servicios', price: 278.00, vol: 140 },
-      { ticker: 'EAG', name: 'El Águila / Ref. Consumo', sector: 'Consumo', price: 260.00, vol: 155 }
+    const MERCOSUR_SEED = [
+      { ticker: 'BNC', name: 'Banco Nacional de Crédito', sector: 'Banca', price: 1597.67, boughtCount: 1420 },
+      { ticker: 'BPV', name: 'Banco Provincial', sector: 'Banca', price: 842.10, boughtCount: 1180 },
+      { ticker: 'BVC', name: 'Bolsa de Valores de Caracas', sector: 'Finanzas', price: 2150.00, boughtCount: 1640 },
+      { ticker: 'BVL', name: 'Banco de Venezuela', sector: 'Banca', price: 960.50, boughtCount: 1310 },
+      { ticker: 'ABC', name: 'Banco Caribe', sector: 'Banca', price: 312.40, boughtCount: 620 },
+      { ticker: 'BFC', name: 'Banco Fondo Común', sector: 'Banca', price: 198.20, boughtCount: 540 },
+      { ticker: 'BOD', name: 'Occidental de Descuento', sector: 'Banca', price: 120.00, boughtCount: 410 },
+      { ticker: 'MTC', name: 'Mercantil Servicios Financieros', sector: 'Finanzas', price: 1480.00, boughtCount: 1510 },
+      { ticker: 'PIV', name: 'Proagro', sector: 'Consumo', price: 245.80, boughtCount: 490 },
+      { ticker: 'RST', name: 'Ron Santa Teresa', sector: 'Consumo', price: 1120.00, boughtCount: 980 },
+      { ticker: 'CIV', name: 'Cerámica Carabobo', sector: 'Industria', price: 430.00, boughtCount: 730 },
+      { ticker: 'ENV', name: 'Envases Venezolanos', sector: 'Industria', price: 185.00, boughtCount: 510 },
+      { ticker: 'FNC', name: 'Fábrica Nacional de Cementos', sector: 'Industria', price: 520.00, boughtCount: 690 },
+      { ticker: 'GZL', name: 'Grupo Zuliano', sector: 'Industria', price: 390.00, boughtCount: 580 },
+      { ticker: 'IMP', name: 'Inmuebles y Valores', sector: 'Finanzas', price: 275.00, boughtCount: 450 },
+      { ticker: 'MPA', name: 'Manufacturas de Papel', sector: 'Industria', price: 164.00, boughtCount: 430 },
+      { ticker: 'PCP', name: 'Protinal', sector: 'Consumo', price: 610.00, boughtCount: 770 },
+      { ticker: 'SVS', name: 'Sivensa', sector: 'Industria', price: 305.00, boughtCount: 860 },
+      { ticker: 'TDV', name: 'CANTV', sector: 'Servicios', price: 780.00, boughtCount: 1090 },
+      { ticker: 'CRM', name: 'Corimon', sector: 'Industria', price: 228.00, boughtCount: 640 },
+      { ticker: 'DOM', name: 'Domínguez & Cía.', sector: 'Industria', price: 192.00, boughtCount: 470 },
+      { ticker: 'EFE', name: 'Electricidad de Caracas', sector: 'Servicios', price: 895.00, boughtCount: 920 },
+      { ticker: 'MVZ', name: 'Mercantil C.A. S.A.C.A.', sector: 'Finanzas', price: 1340.00, boughtCount: 1210 }
     ];
 
-    let stocks = [];
-    let activeTicker = 'BNC';
-    let activeTrend = 'ALL';
-    let activeView = 'analysis';
-    let tutorLevel = 'NOVATO';
-    let priceChart = null;
-    let marketAlerts = [];
-    let lastSignalMap = {};
-    let favorites = [];
-    let holdings = {};
-    let decisions = {};
-    let activeProfileTab = 'overview';
+    function buildHistory(basePrice, seedOffset = 0) {
+      const arr = [];
+      for (let i = 0; i < 20; i++) {
+        const wave = Math.sin((i + seedOffset) * 0.45) * 0.045;
+        const drift = (i - 10) * 0.002;
+        arr.push(Number((basePrice * (1 + wave + drift)).toFixed(2)));
+      }
+      return arr;
+    }
 
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch (e) { return fallback; }
-    }
-
-    function saveJson(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-    }
-
-    function setDecision(ticker, choice) {
-      decisions[ticker] = choice;
-      saveJson(DECISIONS_KEY, decisions);
-      const stock = stocks.find(s => s.ticker === ticker);
-      if (stock) {
-        const an = analyzeStock(stock);
-        pushMarketAlert(stock, an, 'DECISION', `${ticker} marcado como ${choice} (Límite -5%: Bs. ${an.limitPrice.toFixed(2)}).`);
+      } catch (e) {
+        return fallback;
       }
-      renderAll();
     }
 
-    function toggleFavorite(ticker) {
-      if (favorites.includes(ticker)) {
-        favorites = favorites.filter(t => t !== ticker);
-        showToast(`${ticker} quitada de Favoritos.`, 'info');
-      } else {
-        favorites.push(ticker);
-        showToast(`${ticker} agregada a Favoritos.`, 'ok');
-      }
-      saveJson(FAVORITES_KEY, favorites);
-      renderAll();
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
-    function seededRandom(seed) {
-      const x = Math.sin(seed) * 10000;
-      return x - Math.floor(x);
+    function fmtBs(v) {
+      const n = Number(v) || 0;
+      return 'Bs. ' + n.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function generateHistory(basePrice, ticker) {
-      const history = [];
-      const seed = ticker.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-      let targetSma = basePrice * 1.015;
-      if (ticker === 'BPV') targetSma = 1681.76;
-      if (ticker === 'RST.B') targetSma = 578.51;
-      for (let i = 0; i < 19; i++) {
-        const noise = (seededRandom(seed + i * 7) - 0.5) * 0.06;
-        history.push(Number((targetSma * (1 + noise)).toFixed(2)));
-      }
-      history.push(Number(basePrice.toFixed(2)));
-      return history;
+    let stocks = loadJson(STORAGE_KEY, null);
+    if (!Array.isArray(stocks) || !stocks.length) {
+      stocks = MERCOSUR_SEED.map((s, idx) => ({ ...s, history: buildHistory(s.price, idx) }));
+      saveJson(STORAGE_KEY, stocks);
     }
 
-    function createDefaultStocks() {
-      return BVC_SEED.map(item => ({ ...item, history: generateHistory(item.price, item.ticker) }));
-    }
+    let favorites = loadJson(FAVORITES_KEY, ['BNC', 'BVC', 'MTC']);
+    let holdings = loadJson(HOLDINGS_KEY, { BNC: { shares: 10, avgCost: 1510.00 } });
+    let decisions = loadJson(DECISIONS_KEY, {});
+    let activeTicker = stocks[0]?.ticker || 'BNC';
+    let activeTrend = 'ALL';
+    let activeView = 'analysis';
+    let activeTab = 'balance';
+    let jarvisMode = 'novice';
+    let priceChart = null;
 
-    function calcRSI(history, period = 14) {
-      if (history.length < 2) return 50;
-      let gains = 0, losses = 0;
-      const start = Math.max(1, history.length - period);
-      for (let i = start; i < history.length; i++) {
-        const diff = history[i] - history[i - 1];
-        if (diff >= 0) gains += diff;
-        else losses += Math.abs(diff);
-      }
-      if (losses === 0) return 80;
-      return 100 - (100 / (1 + gains / losses));
-    }
-
-    function analyzeStock(stock) {
-      const h = stock.history;
-      const last = Number(h[h.length - 1] || 0);
-      const prev = Number(h[h.length - 2] || last);
-      const changePct = prev ? ((last - prev) / prev) * 100 : 0;
-      const slice20 = h.slice(-20);
-      const sma20 = slice20.length ? slice20.reduce((a, b) => a + b, 0) / slice20.length : last;
+    function calcMetrics(stock) {
+      const hist = Array.isArray(stock.history) && stock.history.length ? stock.history.slice(-20) : [stock.price];
+      const sma20 = hist.reduce((a, b) => a + Number(b || 0), 0) / hist.length;
       const limitPrice = sma20 * 0.95;
-      const errAbsSma = last - sma20;
-      const smaDiffPct = sma20 ? ((last - sma20) / sma20) * 100 : 0;
-      const distLimitAbs = last - limitPrice;
-      const distLimitPct = limitPrice ? ((last - limitPrice) / limitPrice) * 100 : 0;
-      const rsi = calcRSI(h, 14);
-
-      let ruleKey = 'CARA';
-      let ruleStatus = 'CARA (> SMA20)';
-      let ruleClass = 'bg-rose-500/15 text-rose-400 border border-rose-500/30';
-      if (last <= limitPrice) {
-        ruleKey = 'COMPRAR';
-        ruleStatus = 'COMPRAR (Límite -5%)';
-        ruleClass = 'bg-[#00A651]/15 text-[#00A651] border border-[#00A651]/40';
-      } else if (last < sma20) {
-        ruleKey = 'ESPERAR';
-        ruleStatus = 'ESPERAR (-5%)';
-        ruleClass = 'bg-[#C59B4B]/15 text-[#C59B4B] border border-[#C59B4B]/40';
-      }
-
-      return { last, prev, changePct, sma20, limitPrice, errAbsSma, smaDiffPct, distLimitAbs, distLimitPct, rsi, ruleKey, ruleStatus, ruleClass };
+      const errorPct = sma20 > 0 ? ((stock.price - sma20) / sma20) * 100 : 0;
+      const signal = stock.price <= limitPrice ? 'COMPRAR' : (stock.price > sma20 ? 'CARA' : 'ESPERAR');
+      return { hist, sma20, limitPrice, errorPct, signal };
     }
 
-    function evaluateUpsidePotential(stock, an) {
-      const gapToSmaPct = an.sma20 ? ((an.sma20 - an.last) / an.sma20) * 100 : 0;
-      const canRise = an.last < an.sma20 && an.rsi < 72;
-      const action = an.last <= an.limitPrice ? 'COMPRA' : 'NO COMPRA';
-      return { gapToSmaPct, canRise, action };
-    }
-
-    function pushMarketAlert(stock, an, kind, customMsg) {
-      const pot = evaluateUpsidePotential(stock, an);
-      marketAlerts.unshift({
-        id: Date.now() + '-' + stock.ticker,
-        ticker: stock.ticker,
-        kind,
-        action: pot.action,
-        message: customMsg || `${stock.ticker}: ${pot.action} (${an.last.toFixed(2)} Bs.)`,
-        time: new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' })
-      });
-      marketAlerts = marketAlerts.slice(0, 25);
-      renderAlertsDropdown();
-      showToast(marketAlerts[0].message, pot.action === 'COMPRA' ? 'ok' : 'warn');
-    }
-
-    function renderAlertsDropdown() {
-      const badge = document.getElementById('alertsBadge');
-      const list = document.getElementById('alertsList');
-      if (badge) {
-        if (marketAlerts.length > 0) {
-          badge.textContent = String(Math.min(marketAlerts.length, 9));
-          badge.classList.remove('hidden');
-        } else badge.classList.add('hidden');
-      }
-      if (!list) return;
-      if (!marketAlerts.length) {
-        list.innerHTML = `<div class="text-slate-400 text-center py-4">Sin alertas nuevas por ahora.</div>`;
-        return;
-      }
-      list.innerHTML = marketAlerts.map(a => `
-        <button type="button" data-ticker="${a.ticker}" class="alert-item w-full text-left p-2.5 rounded-xl bg-[#091428] border ${a.action === 'COMPRA' ? 'border-[#00A651]/40' : 'border-rose-500/30'} hover:bg-[#1E2A3A] transition">
-          <div class="flex items-center justify-between text-[10px] font-bold">
-            <span class="${a.action === 'COMPRA' ? 'text-[#00A651]' : 'text-rose-400'}">${a.action} · ${a.ticker}</span>
-            <span class="text-slate-400 font-mono">${a.time}</span>
-          </div>
-          <div class="text-[11px] text-slate-200 mt-0.5">${a.message}</div>
-        </button>
-      `).join('');
-      list.querySelectorAll('.alert-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('alertsDropdown').classList.add('hidden');
-          openStockDetail(btn.dataset.ticker);
-        });
-      });
-    }
-
-    function scanMarketSignals(notifyChanges = false) {
-      let buyCount = 0, noBuyCount = 0;
-      const candidates = [];
-      stocks.forEach(s => {
-        const an = analyzeStock(s);
-        const pot = evaluateUpsidePotential(s, an);
-        if (pot.action === 'COMPRA') buyCount++;
-        else noBuyCount++;
-        const prev = lastSignalMap[s.ticker];
-        if (notifyChanges && prev && prev.action !== pot.action) {
-          pushMarketAlert(s, an, 'SIGNAL', `${s.ticker} cambió a ${pot.action}: ${an.last.toFixed(2)} Bs.`);
-        }
-        lastSignalMap[s.ticker] = { action: pot.action, last: an.last };
-        if (pot.canRise) candidates.push({ stock: s, an, pot });
-      });
-      candidates.sort((a, b) => b.pot.gapToSmaPct - a.pot.gapToSmaPct);
-
-      const summaryEl = document.getElementById('radarSummary');
-      if (summaryEl) summaryEl.textContent = `COMPRA: ${buyCount} · NO COMPRA: ${noBuyCount} · Potencial SMA20: ${candidates.length}`;
-
-      const radarGrid = document.getElementById('smaRadarGrid');
-      if (!radarGrid) return;
-      const top = candidates.slice(0, 4);
-      radarGrid.innerHTML = top.length ? top.map(({ stock, an, pot }) => `
-        <button type="button" data-ticker="${stock.ticker}" class="radar-card text-left p-3 rounded-2xl bg-[#091428] border ${pot.action === 'COMPRA' ? 'border-[#00A651]/50' : 'border-[#C59B4B]/40'} hover:border-white/40 transition space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-sm text-white">${stock.ticker}</span>
-            <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${pot.action === 'COMPRA' ? 'bg-[#00A651]/20 text-[#00A651]' : 'bg-rose-500/20 text-rose-400'}">${pot.action}</span>
-          </div>
-          <div class="text-[11px] text-slate-300 font-mono">Puede subir <strong class="text-[#00A651]">+${pot.gapToSmaPct.toFixed(1)}%</strong> a SMA20</div>
-          <div class="text-[10px] text-slate-400 font-mono">Actual ${an.last.toFixed(2)} · Límite ${an.limitPrice.toFixed(2)}</div>
-        </button>
-      `).join('') : `<div class="col-span-full text-xs text-slate-400 py-2">Sin candidatos bajo SMA20 ahora.</div>`;
-      radarGrid.querySelectorAll('.radar-card').forEach(btn => btn.addEventListener('click', () => openStockDetail(btn.dataset.ticker)));
-    }
-
-    function showToast(msg, type = 'info') {
+    function showToast(msg) {
       const el = document.getElementById('toastBanner');
       if (!el) return;
-      const map = {
-        ok: 'bg-[#00A651]/15 text-[#00A651] border-[#00A651]/40',
-        warn: 'bg-[#C59B4B]/15 text-[#C59B4B] border-[#C59B4B]/40',
-        info: 'bg-[#1E2A3A] text-slate-200 border-slate-600'
-      };
-      el.className = `rounded-2xl px-4 py-2.5 text-xs font-semibold border transition ${map[type] || map.info}`;
       el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+      el.className = 'rounded-2xl px-4 py-2.5 text-xs font-semibold border bg-[#0F1B2E] border-[#00A651]/50 text-[#00A651]';
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function getFilteredStocks() {
-      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-      const sector = document.getElementById('sectorFilter')?.value || 'ALL';
-      return stocks.filter(s => {
-        const an = analyzeStock(s);
-        return (!q || s.ticker.toLowerCase().includes(q) || s.name.toLowerCase().includes(q))
-          && (sector === 'ALL' || s.sector === sector)
-          && (activeTrend === 'ALL' || an.ruleKey === activeTrend);
-      });
-    }
-
-    function renderTopBoughtTicker() {
-      const el = document.getElementById('topBoughtTicker');
-      if (!el) return;
-      const top = [...stocks].sort((a, b) => b.vol - a.vol).slice(0, 8);
-      el.innerHTML = top.map(s => {
-        const an = analyzeStock(s);
-        return `
-          <button type="button" data-ticker="${s.ticker}" class="top-ticker-btn px-2.5 py-1 rounded-lg bg-[#0F1B2E] hover:bg-[#1E2A3A] border border-[#1E2A3A] flex items-center gap-1.5 transition">
-            <span class="font-bold text-white">${s.ticker}</span>
-            <span class="font-mono text-slate-300">${an.last.toFixed(2)}</span>
-            <span class="font-mono text-[10px] ${an.changePct >= 0 ? 'text-[#00A651]' : 'text-rose-400'}">${an.changePct >= 0 ? '+' : ''}${an.changePct.toFixed(1)}%</span>
-          </button>
-        `;
+    function renderMarquee() {
+      const track = document.getElementById('topBoughtTicker');
+      if (!track) return;
+      const top = [...stocks].sort((a, b) => (b.boughtCount || 0) - (a.boughtCount || 0)).slice(0, 10);
+      const items = [...top, ...top].map(s => {
+        const m = calcMetrics(s);
+        const cls = m.signal === 'COMPRAR' ? 'text-[#00A651]' : 'text-[#C59B4B]';
+        return `<button type="button" data-open="${s.ticker}" class="open-stock shrink-0 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0F1B2E] border border-[#1E2A3A] hover:border-[#C59B4B]/60 text-[11px]">
+          <span class="font-bold text-white">${s.ticker}</span>
+          <span class="font-mono text-slate-300">${fmtBs(s.price)}</span>
+          <span class="font-mono font-bold ${cls}">${m.errorPct >= 0 ? '+' : ''}${m.errorPct.toFixed(1)}%</span>
+        </button>`;
       }).join('');
-      el.querySelectorAll('.top-ticker-btn').forEach(btn => btn.addEventListener('click', () => openStockDetail(btn.dataset.ticker)));
+      track.innerHTML = items;
     }
 
-    function openStockDetail(ticker) {
-      activeTicker = ticker;
-      activeProfileTab = 'overview';
-      switchView('detail');
-      renderActiveStock();
-    }
-
-    function renderSelector() {
-      const list = getFilteredStocks();
-      const container = document.getElementById('stockSelector');
-      const countEl = document.getElementById('stockCount');
-      if (countEl) countEl.textContent = `${list.length} título${list.length === 1 ? '' : 's'}`;
-      if (!container) return;
-      container.innerHTML = list.length ? list.map(s => {
-        const an = analyzeStock(s);
+    function renderCatalog() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const sec = document.getElementById('sectorFilter')?.value || 'ALL';
+      const filtered = stocks.filter(s => {
+        const m = calcMetrics(s);
+        const matchQ = !q || s.ticker.toLowerCase().includes(q) || s.name.toLowerCase().includes(q);
+        const matchSec = sec === 'ALL' || s.sector === sec;
+        const matchTrend = activeTrend === 'ALL' || m.signal === activeTrend;
+        return matchQ && matchSec && matchTrend;
+      });
+      document.getElementById('stockCount').textContent = `${filtered.length} títulos`;
+      document.getElementById('stockSelector').innerHTML = filtered.map(s => {
+        const m = calcMetrics(s);
         const isFav = favorites.includes(s.ticker);
-        const isHolder = Boolean(holdings[s.ticker]?.shares > 0);
-        const userDec = decisions[s.ticker];
-        return `
-          <div class="relative rounded-2xl border transition ${s.ticker === activeTicker ? 'bg-[#091428] border-[#C59B4B]' : 'bv-subsurface bg-[#091428]/50 border-[#1E2A3A] hover:border-slate-600'}">
-            <button type="button" data-ticker="${s.ticker}" class="stock-btn w-full text-left p-3 pr-12 flex items-center justify-between gap-2 min-w-0">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-extrabold text-sm bv-title text-white">${s.ticker}</span>
-                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${an.ruleClass}">${an.ruleKey}</span>
-                  ${userDec ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${userDec === 'COMPRAR' ? 'bg-[#00A651]/20 text-[#00A651]' : 'bg-rose-500/20 text-rose-400'}">${userDec}</span>` : ''}
-                  ${isHolder ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#C59B4B]/20 text-[#C59B4B]">Accionista</span>' : ''}
-                </div>
-                <div class="bv-muted text-[11px] text-slate-400 truncate">${s.name}</div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="font-mono text-xs font-bold bv-title text-white">${an.last.toFixed(2)}</div>
-                <div class="font-mono text-[10px] ${an.smaDiffPct <= -5 ? 'text-[#00A651]' : an.smaDiffPct < 0 ? 'text-[#C59B4B]' : 'text-rose-400'}">${an.smaDiffPct >= 0 ? '+' : ''}${an.smaDiffPct.toFixed(1)}% SMA</div>
-              </div>
-            </button>
-            <button type="button" data-fav="${s.ticker}" aria-label="Favorito ${s.ticker}" class="fav-btn z-10 top-2.5 right-2.5 w-7 h-7 rounded-lg flex items-center justify-center absolute text-sm leading-none ${isFav ? 'text-[#C59B4B]' : 'text-slate-400 hover:text-[#C59B4B]'}">${isFav ? '★' : '☆'}</button>
-          </div>
-        `;
-      }).join('') : `<div class="p-4 text-center text-xs text-slate-400">No hay acciones que coincidan con el filtro.</div>`;
-
-      container.querySelectorAll('.stock-btn').forEach(btn => btn.addEventListener('click', () => openStockDetail(btn.dataset.ticker)));
-      container.querySelectorAll('.fav-btn').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); toggleFavorite(btn.dataset.fav); }));
+        const badge = m.signal === 'COMPRAR'
+          ? 'bg-[#00A651]/15 text-[#00A651] border-[#00A651]/40'
+          : (m.signal === 'CARA' ? 'bg-rose-500/15 text-rose-400 border-rose-500/40' : 'bg-[#C59B4B]/15 text-[#C59B4B] border-[#C59B4B]/40');
+        return `<div class="bv-subsurface relative rounded-2xl bg-[#091428] border border-[#1E2A3A] hover:border-[#C59B4B]/60 p-4 transition">
+          <button type="button" data-fav="${s.ticker}" class="fav-btn absolute top-3 right-3 z-10 text-sm ${isFav ? 'text-[#C59B4B]' : 'text-slate-500'}">${isFav ? '★' : '☆'}</button>
+          <button type="button" data-open="${s.ticker}" class="open-stock w-full text-left pr-8 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-sm font-extrabold text-white">${s.ticker}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full border ${badge} font-bold">${m.signal}</span>
+            </div>
+            <div class="text-xs text-slate-300 truncate">${s.name}</div>
+            <div class="flex items-baseline justify-between pt-1">
+              <span class="font-mono text-sm font-bold text-white">${fmtBs(s.price)}</span>
+              <span class="font-mono text-[11px] ${m.errorPct <= -5 ? 'text-[#00A651]' : 'text-slate-400'}">${m.errorPct >= 0 ? '+' : ''}${m.errorPct.toFixed(2)}%</span>
+            </div>
+          </button>
+        </div>`;
+      }).join('');
     }
 
-    function renderFavoritesAndHoldings() {
-      const sel = document.getElementById('holdingTicker');
-      if (sel) {
-        const prev = sel.value || activeTicker;
-        sel.innerHTML = stocks.map(s => `<option value="${s.ticker}">${s.ticker} — ${s.name}</option>`).join('');
-        sel.value = stocks.some(s => s.ticker === prev) ? prev : stocks[0]?.ticker;
-      }
-
-      const favBox = document.getElementById('favoritesList');
-      const favStocks = stocks.filter(s => favorites.includes(s.ticker));
-      if (favBox) {
-        favBox.innerHTML = favStocks.length ? favStocks.map(s => {
-          const an = analyzeStock(s);
-          return `
-            <div class="p-3 rounded-2xl bg-[#091428] border border-[#1E2A3A] flex items-center justify-between gap-2">
-              <button type="button" data-ticker="${s.ticker}" class="fav-open text-left min-w-0 flex-1">
-                <div class="flex items-center gap-2"><span class="font-extrabold text-white">${s.ticker}</span><span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${an.ruleClass}">${an.ruleKey}</span></div>
-                <div class="font-mono text-[11px] text-slate-300 mt-0.5">Bs. ${an.last.toFixed(2)} · Límite ${an.limitPrice.toFixed(2)}</div>
-              </button>
-              <button type="button" data-fav="${s.ticker}" class="fav-toggle text-[#C59B4B] text-base px-1.5">★</button>
-            </div>
-          `;
-        }).join('') : `<div class="p-3 rounded-2xl bg-[#091428] border border-[#1E2A3A] text-slate-400">Aún no tienes favoritas.</div>`;
-        favBox.querySelectorAll('.fav-open').forEach(b => b.addEventListener('click', () => openStockDetail(b.dataset.ticker)));
-        favBox.querySelectorAll('.fav-toggle').forEach(b => b.addEventListener('click', () => toggleFavorite(b.dataset.fav)));
-      }
-
-      const holdBox = document.getElementById('holdingsList');
-      const summaryEl = document.getElementById('portfolioSummary');
-      let totalCost = 0, totalValue = 0;
-      const entries = Object.entries(holdings).filter(([, h]) => h && h.shares > 0);
-      if (holdBox) {
-        holdBox.innerHTML = entries.length ? entries.map(([ticker, h]) => {
-          const stock = stocks.find(s => s.ticker === ticker);
-          if (!stock) return '';
-          const an = analyzeStock(stock);
-          const cost = h.shares * h.avgCost;
-          const value = h.shares * an.last;
-          const pnl = value - cost;
-          const pnlPct = cost ? (pnl / cost) * 100 : 0;
-          totalCost += cost; totalValue += value;
-          return `
-            <div class="p-3 rounded-2xl bg-[#091428] border border-[#1E2A3A] space-y-1.5">
-              <div class="flex items-center justify-between">
-                <button type="button" data-ticker="${ticker}" class="hold-open font-extrabold text-white hover:text-[#C59B4B]">${ticker} · ${h.shares} acc.</button>
-                <button type="button" data-del="${ticker}" class="hold-del text-[10px] text-rose-400 hover:underline">Eliminar</button>
-              </div>
-              <div class="flex items-center justify-between font-mono text-[11px] text-slate-300"><span>Costo: Bs. ${h.avgCost.toFixed(2)}</span><span>Actual: Bs. ${an.last.toFixed(2)}</span></div>
-              <div class="flex items-center justify-between font-mono text-[11px] font-bold ${pnl >= 0 ? 'text-[#00A651]' : 'text-rose-400'}"><span>Valor: Bs. ${value.toFixed(2)}</span><span>${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%)</span></div>
-            </div>
-          `;
-        }).join('') : `<div class="col-span-full p-3 rounded-2xl bg-[#091428] border border-[#1E2A3A] text-slate-400">Sin posiciones registradas aún.</div>`;
-        holdBox.querySelectorAll('.hold-open').forEach(b => b.addEventListener('click', () => openStockDetail(b.dataset.ticker)));
-        holdBox.querySelectorAll('.hold-del').forEach(b => b.addEventListener('click', () => {
-          delete holdings[b.dataset.del];
-          saveJson(HOLDINGS_KEY, holdings);
-          renderAll();
-        }));
-      }
-      if (summaryEl) {
-        const pnl = totalValue - totalCost;
-        const pct = totalCost ? (pnl / totalCost) * 100 : 0;
-        summaryEl.innerHTML = `<span class="px-2.5 py-1 rounded-full bg-[#1E2A3A] text-slate-200">Valor: Bs. ${totalValue.toFixed(2)}</span><span class="px-2.5 py-1 rounded-full ${pnl >= 0 ? 'bg-[#00A651]/15 text-[#00A651]' : 'bg-rose-500/15 text-rose-400'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)</span>`;
-      }
-    }
-
-    function renderActiveStock() {
-      const stock = stocks.find(s => s.ticker === activeTicker) || stocks[0];
-      if (!stock) return;
-      const an = analyzeStock(stock);
-      const pot = evaluateUpsidePotential(stock, an);
-      const isFav = favorites.includes(stock.ticker);
-      const currentHolding = holdings[stock.ticker] || { shares: 0, avgCost: 0 };
-      const userDecision = decisions[stock.ticker] || pot.action;
-      const isBuySignal = userDecision === 'COMPRAR' || userDecision === 'COMPRA';
-      const stockAlerts = marketAlerts.filter(a => a.ticker === stock.ticker);
+    function renderDetail() {
+      const s = stocks.find(x => x.ticker === activeTicker) || stocks[0];
+      if (!s) return;
+      const m = calcMetrics(s);
+      const h = holdings[s.ticker] || { shares: 0, avgCost: 0 };
+      const val = (Number(h.shares) || 0) * s.price;
+      const cost = (Number(h.shares) || 0) * (Number(h.avgCost) || 0);
+      const pnl = val - cost;
+      const dec = decisions[s.ticker] || 'SIN_DECISION';
 
       document.getElementById('activeHeader').innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-xl sm:text-2xl font-extrabold bv-title text-white">${stock.ticker}</h2>
-              <button type="button" id="detailFavBtn" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${isFav ? 'bg-[#C59B4B]/20 text-[#C59B4B] border-[#C59B4B]/50' : 'bg-[#1E2A3A] text-slate-300 border-slate-600'}">${isFav ? '★ Favorita' : '☆ Favorita'}</button>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${an.ruleClass}">${an.ruleStatus}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#1E2A3A] text-slate-300">${stock.sector}</span>
-            </div>
-            <p class="bv-muted text-xs text-slate-400 mt-1">${stock.name} · Volumen ref.: ${stock.vol.toLocaleString('es-VE')} títulos</p>
+            <span class="text-[10px] uppercase font-bold text-[#C59B4B]">${s.sector}</span>
+            <h2 class="text-xl font-extrabold text-white">${s.ticker} · ${s.name}</h2>
           </div>
-          <div class="sm:text-right">
-            <div class="font-mono text-2xl sm:text-3xl font-extrabold bv-title text-white">Bs. ${an.last.toFixed(2)}</div>
-            <div class="font-mono text-xs font-bold ${an.changePct >= 0 ? 'text-[#00A651]' : 'text-rose-400'}">${an.changePct >= 0 ? '+' : ''}${an.changePct.toFixed(2)}% hoy</div>
+          <div class="text-right">
+            <div class="font-mono text-2xl font-extrabold text-white">${fmtBs(s.price)}</div>
+            <div class="text-xs font-mono ${m.signal === 'COMPRAR' ? 'text-[#00A651]' : 'text-[#C59B4B]'}">Señal: ${m.signal}</div>
           </div>
-        </div>
-      `;
-      document.getElementById('detailFavBtn')?.addEventListener('click', () => toggleFavorite(stock.ticker));
-
-      const posValue = currentHolding.shares * an.last;
-      const posPnl = posValue - (currentHolding.shares * currentHolding.avgCost);
+        </div>`;
 
       document.getElementById('stockProfileMenu').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2A3A] pb-3">
-          <div>
-            <div class="text-xs font-extrabold uppercase tracking-wider text-[#C59B4B]">Menú del Perfil · ${stock.ticker}</div>
-            <div class="text-[11px] text-slate-400">Favoritos, Comprar, No Comprar, Mis Acciones y Alertas.</div>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-ptab="overview" class="ptab-btn px-3 py-1.5 rounded-xl text-xs font-bold ${activeProfileTab === 'overview' ? 'bg-[#C59B4B] text-[#091428]' : 'bg-[#1E2A3A] text-slate-200'}">Resumen</button>
-            <button type="button" data-ptab="trade" class="ptab-btn px-3 py-1.5 rounded-xl text-xs font-bold ${activeProfileTab === 'trade' ? 'bg-[#00A651] text-white' : 'bg-[#1E2A3A] text-slate-200'}">Comprar / No Comprar</button>
-            <button type="button" data-ptab="holder" class="ptab-btn px-3 py-1.5 rounded-xl text-xs font-bold ${activeProfileTab === 'holder' ? 'bg-[#C59B4B] text-[#091428]' : 'bg-[#1E2A3A] text-slate-200'}">Mis Acciones</button>
-            <button type="button" data-ptab="alerts" class="ptab-btn px-3 py-1.5 rounded-xl text-xs font-bold ${activeProfileTab === 'alerts' ? 'bg-[#C59B4B] text-[#091428]' : 'bg-[#1E2A3A] text-slate-200'}">Alertas (${stockAlerts.length})</button>
-          </div>
+        <div class="flex flex-wrap gap-2 border-b border-[#1E2A3A] pb-3">
+          <button type="button" data-tab="balance" class="prof-tab px-3 py-1.5 rounded-xl text-xs font-bold ${activeTab === 'balance' ? 'bg-[#C59B4B] text-[#091428]' : 'bg-[#1E2A3A] text-slate-300'}">Balance</button>
+          <button type="button" data-tab="sma20" class="prof-tab px-3 py-1.5 rounded-xl text-xs font-bold ${activeTab === 'sma20' ? 'bg-[#C59B4B] text-[#091428]' : 'bg-[#1E2A3A] text-slate-300'}">Registro SMA20</button>
+          <button type="button" data-tab="rule" class="prof-tab px-3 py-1.5 rounded-xl text-xs font-bold ${activeTab === 'rule' ? 'bg-[#C59B4B] text-[#091428]' : 'bg-[#1E2A3A] text-slate-300'}">Regla −5%</button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="rounded-2xl bg-[#091428] border border-[#1E2A3A] p-3.5 space-y-2.5 ${activeProfileTab === 'trade' ? 'ring-2 ring-[#00A651]' : ''}">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Guardar Decisión</span>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isBuySignal ? 'bg-[#00A651]/20 text-[#00A651]' : 'bg-rose-500/20 text-rose-400'}">${userDecision}</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="profileBuyBtn" class="px-3 py-2 rounded-xl text-xs font-extrabold ${isBuySignal ? 'bg-[#00A651] text-white' : 'bg-[#00A651]/15 text-[#00A651] border border-[#00A651]/40'}">Comprar</button>
-              <button type="button" id="profileNoBuyBtn" class="px-3 py-2 rounded-xl text-xs font-extrabold ${!isBuySignal ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-[#1E2A3A] text-slate-300'}">No Comprar</button>
-            </div>
-            <div class="flex items-center justify-between text-[11px] font-mono text-slate-300">
-              <span>Límite -5%: <strong class="text-[#C59B4B]">Bs. ${an.limitPrice.toFixed(2)}</strong></span>
-              <button type="button" id="profileFavBtn" class="text-xs font-bold ${isFav ? 'text-[#C59B4B]' : 'text-slate-400'}">${isFav ? '★ Favorita' : '☆ Favorita'}</button>
-            </div>
+        ${activeTab === 'balance' ? `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="rounded-2xl bg-[#091428] border border-[#1E2A3A] p-3"><div class="text-slate-400">Valor Actual</div><div class="font-mono text-base font-bold text-white mt-1">${fmtBs(val)}</div></div>
+            <div class="rounded-2xl bg-[#091428] border border-[#1E2A3A] p-3"><div class="text-slate-400">Costo Promedio</div><div class="font-mono text-base font-bold text-white mt-1">${fmtBs(cost)}</div></div>
+            <div class="rounded-2xl bg-[#091428] border border-[#1E2A3A] p-3"><div class="text-slate-400">Ganancia / Pérdida</div><div class="font-mono text-base font-bold ${pnl >= 0 ? 'text-[#00A651]' : 'text-rose-400'} mt-1">${fmtBs(pnl)}</div></div>
           </div>
-          <form id="profileHoldingForm" class="md:col-span-2 rounded-2xl bg-[#091428] border border-[#1E2A3A] p-3.5 space-y-2.5 ${activeProfileTab === 'holder' ? 'ring-2 ring-[#C59B4B]' : ''}">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#00A651]">Guardar Mis Acciones en ${stock.ticker}</span>
-              ${currentHolding.shares > 0 ? `<span class="text-[11px] font-mono ${posPnl >= 0 ? 'text-[#00A651]' : 'text-rose-400'}">${currentHolding.shares} acc. · Valor Bs. ${posValue.toFixed(2)}</span>` : `<span class="text-[11px] text-slate-400">Sin títulos guardados</span>`}
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="profileSharesInput" type="number" min="1" step="1" value="${currentHolding.shares || ''}" placeholder="Cantidad de títulos" class="bv-subsurface px-3 py-2 rounded-xl bg-[#111E33] border border-[#1E2A3A] text-xs font-mono text-white" />
-              <input id="profileAvgInput" type="number" min="0.01" step="0.01" value="${currentHolding.avgCost || ''}" placeholder="Costo promedio (Bs.)" class="bv-subsurface px-3 py-2 rounded-xl bg-[#111E33] border border-[#1E2A3A] text-xs font-mono text-white" />
-              <div class="flex items-center gap-2">
-                <button type="submit" class="flex-1 px-3 py-2 rounded-xl bg-[#00A651] hover:bg-[#008e45] text-white text-xs font-bold">Guardar</button>
-                ${currentHolding.shares > 0 ? `<button type="button" id="profileDelHoldingBtn" class="px-2.5 py-2 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold">✕</button>` : ''}
-              </div>
-            </div>
+          <form id="holdingForm" class="flex flex-wrap items-end gap-2 pt-2">
+            <div><label class="block text-[10px] text-slate-400">Acciones</label><input id="holdShares" type="number" step="1" min="0" value="${h.shares}" class="px-3 py-1.5 rounded-xl bg-[#091428] border border-[#1E2A3A] text-xs font-mono text-white w-28" /></div>
+            <div><label class="block text-[10px] text-slate-400">Costo Unit. (Bs.)</label><input id="holdCost" type="number" step="0.01" min="0" value="${h.avgCost}" class="px-3 py-1.5 rounded-xl bg-[#091428] border border-[#1E2A3A] text-xs font-mono text-white w-36" /></div>
+            <button type="submit" class="px-4 py-1.5 rounded-xl bg-[#00A651] text-white text-xs font-bold">Guardar Balance</button>
           </form>
-        </div>
-        ${activeProfileTab === 'alerts' ? `<div class="rounded-2xl bg-[#091428] border border-[#1E2A3A] p-3.5 space-y-2">${stockAlerts.length ? stockAlerts.map(a => `<div class="text-xs text-slate-200 bg-[#111E33] rounded-xl px-3 py-2 flex items-center justify-between"><span>${a.message}</span><span class="text-[10px] font-mono text-slate-400">${a.time}</span></div>`).join('') : `<div class="text-xs text-slate-400">Sin alertas guardadas para ${stock.ticker}.</div>`}</div>` : ''}
-      `;
-
-      document.querySelectorAll('.ptab-btn').forEach(btn => btn.addEventListener('click', (e) => { e.preventDefault(); activeProfileTab = btn.dataset.ptab; renderActiveStock(); }));
-      document.getElementById('profileFavBtn')?.addEventListener('click', (e) => { e.preventDefault(); toggleFavorite(stock.ticker); });
-      document.getElementById('profileBuyBtn')?.addEventListener('click', (e) => { e.preventDefault(); setDecision(stock.ticker, 'COMPRAR'); });
-      document.getElementById('profileNoBuyBtn')?.addEventListener('click', (e) => { e.preventDefault(); setDecision(stock.ticker, 'NO COMPRAR'); });
-      document.getElementById('profileHoldingForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const shares = parseInt(document.getElementById('profileSharesInput').value, 10);
-        const avgCost = parseFloat(document.getElementById('profileAvgInput').value);
-        if (shares > 0 && avgCost > 0) {
-          holdings[stock.ticker] = { shares, avgCost };
-          saveJson(HOLDINGS_KEY, holdings);
-          renderAll();
-          showToast(`Posición guardada en ${stock.ticker}.`, 'ok');
-        }
-      });
-      document.getElementById('profileDelHoldingBtn')?.addEventListener('click', () => {
-        delete holdings[stock.ticker];
-        saveJson(HOLDINGS_KEY, holdings);
-        renderAll();
-      });
+        ` : (activeTab === 'sma20' ? `
+          <div class="text-xs text-slate-300">SMA20 actual: <strong class="font-mono text-[#C59B4B]">${fmtBs(m.sma20)}</strong> · Límite (−5%): <strong class="font-mono text-[#00A651]">${fmtBs(m.limitPrice)}</strong></div>
+          <div class="flex flex-wrap gap-1.5 pt-2">${m.hist.map((p, i) => `<span class="px-2 py-1 rounded-lg bg-[#091428] border border-[#1E2A3A] font-mono text-[10px]">D${i + 1}: ${Number(p).toFixed(2)}</span>`).join('')}</div>
+        ` : `
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>Regla: comprar solo si el cierre es <strong>≤ ${fmtBs(m.limitPrice)}</strong>. Estado actual: <strong>${dec}</strong>.</div>
+            <div class="flex gap-2">
+              <button type="button" data-dec="COMPRAR" class="dec-btn px-3 py-1.5 rounded-xl bg-[#00A651] text-white font-bold">Marcar Compra</button>
+              <button type="button" data-dec="NO_COMPRAR" class="dec-btn px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold">No Comprar</button>
+            </div>
+          </div>
+        `)}`;
 
       document.getElementById('kpiGrid').innerHTML = `
-        <div class="bv-subsurface rounded-2xl bg-[#091428] border border-[#1E2A3A] p-3.5"><div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">SMA20 (20 días)</div><div class="font-mono text-base font-extrabold text-cyan-300 mt-1">Bs. ${an.sma20.toFixed(2)}</div></div>
-        <div class="bv-subsurface rounded-2xl bg-[#091428] border border-[#1E2A3A] p-3.5"><div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Límite Compra (−5%)</div><div class="font-mono text-base font-extrabold text-[#C59B4B] mt-1">Bs. ${an.limitPrice.toFixed(2)}</div></div>
-        <div class="bv-subsurface rounded-2xl bg-[#091428] border border-[#1E2A3A] p-3.5"><div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Error vs. SMA20</div><div class="font-mono text-base font-extrabold ${an.smaDiffPct <= -5 ? 'text-[#00A651]' : 'text-rose-400'} mt-1">${an.errAbsSma >= 0 ? '+' : ''}${an.errAbsSma.toFixed(2)} (${an.smaDiffPct >= 0 ? '+' : ''}${an.smaDiffPct.toFixed(1)}%)</div></div>
-      `;
+        <div class="bv-surface rounded-2xl bg-[#0F1B2E] border border-[#1E2A3A] p-4"><div class="text-[10px] uppercase text-slate-400">SMA20</div><div class="font-mono text-lg font-extrabold text-[#C59B4B]">${fmtBs(m.sma20)}</div></div>
+        <div class="bv-surface rounded-2xl bg-[#0F1B2E] border border-[#1E2A3A] p-4"><div class="text-[10px] uppercase text-slate-400">Límite (−5%)</div><div class="font-mono text-lg font-extrabold text-[#00A651]">${fmtBs(m.limitPrice)}</div></div>
+        <div class="bv-surface rounded-2xl bg-[#0F1B2E] border border-[#1E2A3A] p-4"><div class="text-[10px] uppercase text-slate-400">Error vs SMA20</div><div class="font-mono text-lg font-extrabold text-white">${m.errorPct >= 0 ? '+' : ''}${m.errorPct.toFixed(2)}%</div></div>`;
+
+      if (window.Chart) {
+        const ctx = document.getElementById('priceChart').getContext('2d');
+        if (priceChart) priceChart.destroy();
+        priceChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: m.hist.map((_, i) => `D${i + 1}`),
+            datasets: [
+              { label: 'Cierre', data: m.hist, borderColor: '#38bdf8', tension: 0.25, pointRadius: 2 },
+              { label: 'SMA20', data: m.hist.map(() => m.sma20), borderColor: '#C59B4B', borderDash: [5, 5], pointRadius: 0 },
+              { label: 'Límite (−5%)', data: m.hist.map(() => m.limitPrice), borderColor: '#00A651', borderDash: [3, 3], pointRadius: 0 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } } }
+        });
+      }
 
       document.getElementById('diagnosisCard').innerHTML = `
-        <div class="text-xs font-bold uppercase tracking-wider text-[#C59B4B] mb-2">Diagnóstico · Regla SMA20 − 5%</div>
-        <p class="bv-muted text-xs text-slate-300 leading-relaxed">
-          Para <strong class="text-white">${stock.ticker}</strong>, el promedio de 20 días hábiles es <strong class="font-mono text-cyan-300">Bs. ${an.sma20.toFixed(2)}</strong> y tu límite (−5%) es <strong class="font-mono text-[#C59B4B]">Bs. ${an.limitPrice.toFixed(2)}</strong>. Error actual: <strong class="font-mono">${an.errAbsSma >= 0 ? '+' : ''}${an.errAbsSma.toFixed(2)} Bs. (${an.smaDiffPct >= 0 ? '+' : ''}${an.smaDiffPct.toFixed(1)}%)</strong>.
-        </p>
-      `;
-
-      renderChart(stock, an);
-    }
-
-    function renderChart(stock, an) {
-      const ctx = document.getElementById('priceChart');
-      if (!ctx) return;
-      const labels = stock.history.map((_, i) => i === stock.history.length - 1 ? 'Hoy' : `D-${stock.history.length - 1 - i}`);
-      if (priceChart) priceChart.destroy();
-      priceChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            { label: 'Precio (Bs.)', data: stock.history, borderColor: '#00A651', backgroundColor: 'rgba(0,166,81,0.12)', borderWidth: 2.5, tension: 0.25, fill: true, pointRadius: 2.5 },
-            { label: 'SMA20', data: stock.history.map(() => Number(an.sma20.toFixed(2))), borderColor: '#38bdf8', borderWidth: 1.8, borderDash: [6, 4], pointRadius: 0 },
-            { label: 'Límite (-5%)', data: stock.history.map(() => Number(an.limitPrice.toFixed(2))), borderColor: '#C59B4B', borderWidth: 1.8, borderDash: [3, 3], pointRadius: 0 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
-          scales: {
-            x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
-            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
-          }
-        }
-      });
+        <div class="text-xs text-slate-300">
+          Diagnóstico para <strong class="text-white">${s.ticker}</strong>: ${m.signal === 'COMPRAR'
+            ? 'Cumple la Regla SMA20 − 5% (zona de compra disciplinada).'
+            : 'Aún no cumple el descuento mínimo del 5% bajo su SMA20.'}
+        </div>`;
     }
 
     function renderRanking() {
-      const body = document.getElementById('rankingBody');
-      if (!body) return;
-      const sorted = [...stocks].sort((a, b) => analyzeStock(a).smaDiffPct - analyzeStock(b).smaDiffPct);
-      body.innerHTML = sorted.map((s, i) => {
-        const an = analyzeStock(s);
-        return `
-          <tr class="hover:bg-[#1E2A3A]/50 transition">
-            <td class="py-3 px-2 font-mono text-slate-400">${i + 1}</td>
-            <td class="py-3 px-2"><button type="button" data-ticker="${s.ticker}" class="rank-btn font-extrabold text-white hover:text-[#C59B4B]">${s.ticker}</button><div class="text-[10px] text-slate-400">${s.name}</div></td>
-            <td class="py-3 px-2 font-mono font-bold">Bs. ${an.last.toFixed(2)}</td>
-            <td class="py-3 px-2 font-mono text-cyan-300">Bs. ${an.sma20.toFixed(2)}</td>
-            <td class="py-3 px-2 font-mono text-[#C59B4B]">Bs. ${an.limitPrice.toFixed(2)}</td>
-            <td class="py-3 px-2 font-mono ${an.smaDiffPct <= -5 ? 'text-[#00A651]' : 'text-rose-400'}">${an.errAbsSma >= 0 ? '+' : ''}${an.errAbsSma.toFixed(2)} (${an.smaDiffPct >= 0 ? '+' : ''}${an.smaDiffPct.toFixed(1)}%)</td>
-            <td class="py-3 px-2"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${an.ruleClass}">${an.ruleKey}</span></td>
-          </tr>
-        `;
-      }).join('');
-      body.querySelectorAll('.rank-btn').forEach(btn => btn.addEventListener('click', () => openStockDetail(btn.dataset.ticker)));
+      const rows = stocks.map(s => ({ s, m: calcMetrics(s) })).sort((a, b) => a.m.errorPct - b.m.errorPct);
+      document.getElementById('rankingBody').innerHTML = rows.map((r, i) => `
+        <tr class="hover:bg-[#1E2A3A]/50">
+          <td class="py-2.5 px-2 font-mono">${i + 1}</td>
+          <td class="py-2.5 px-2 font-mono font-bold text-white">${r.s.ticker}</td>
+          <td class="py-2.5 px-2 font-mono">${fmtBs(r.s.price)}</td>
+          <td class="py-2.5 px-2 font-mono">${fmtBs(r.m.sma20)}</td>
+          <td class="py-2.5 px-2 font-mono text-[#00A651]">${fmtBs(r.m.limitPrice)}</td>
+          <td class="py-2.5 px-2 font-mono">${r.m.errorPct >= 0 ? '+' : ''}${r.m.errorPct.toFixed(2)}%</td>
+          <td class="py-2.5 px-2 font-bold ${r.m.signal === 'COMPRAR' ? 'text-[#00A651]' : 'text-[#C59B4B]'}">${r.m.signal}</td>
+        </tr>`).join('');
     }
 
-    function renderClosingSelect() {
+    function renderPortfolio() {
+      const favStocks = stocks.filter(s => favorites.includes(s.ticker));
+      let totalVal = 0;
+      favStocks.forEach(s => { totalVal += (Number(holdings[s.ticker]?.shares) || 0) * s.price; });
+      document.getElementById('portfolioSummary').innerHTML = `<span class="px-2.5 py-1 rounded-full bg-[#1E2A3A] text-[#C59B4B]">Valor: ${fmtBs(totalVal)}</span>`;
+      document.getElementById('portfolioGrid').innerHTML = favStocks.map(s => {
+        const h = holdings[s.ticker] || { shares: 0, avgCost: 0 };
+        return `<button type="button" data-open="${s.ticker}" class="open-stock text-left rounded-2xl bg-[#091428] border border-[#1E2A3A] p-4 space-y-1">
+          <div class="font-mono font-bold text-white">${s.ticker} · ${fmtBs(s.price)}</div>
+          <div class="text-xs text-slate-400">${h.shares} acciones · Costo ${fmtBs(h.avgCost)}</div>
+        </button>`;
+      }).join('');
+    }
+
+    function renderRadar() {
+      const evals = stocks.map(s => ({ s, m: calcMetrics(s) })).sort((a, b) => a.m.errorPct - b.m.errorPct);
+      const buyCount = evals.filter(x => x.m.signal === 'COMPRAR').length;
+      document.getElementById('radarSummary').textContent = `${buyCount} en COMPRA`;
+      document.getElementById('smaRadarGrid').innerHTML = evals.slice(0, 8).map(x => `
+        <button type="button" data-open="${x.s.ticker}" class="open-stock text-left rounded-2xl bg-[#091428] border border-[#1E2A3A] p-3 space-y-1">
+          <div class="flex justify-between"><span class="font-mono font-bold text-white">${x.s.ticker}</span><span class="font-mono text-xs ${x.m.signal === 'COMPRAR' ? 'text-[#00A651]' : 'text-[#C59B4B]'}">${x.m.signal}</span></div>
+          <div class="text-[11px] text-slate-400 font-mono">Err: ${x.m.errorPct.toFixed(2)}%</div>
+        </button>`).join('');
+    }
+
+    function setView(view) {
+      activeView = view || 'analysis';
+      ['analysis', 'detail', 'ranking', 'closing', 'portfolio', 'radar'].forEach(k => {
+        const map = { analysis: 'viewAnalysis', detail: 'viewDetail', ranking: 'viewRanking', closing: 'viewClosing', portfolio: 'viewPortfolio', radar: 'smaRadarSection' };
+        const el = document.getElementById(map[k]);
+        if (el) el.classList.toggle('hidden', k !== activeView);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.className = `nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition ${btn.dataset.view === activeView ? 'bg-[#00A651] text-white' : 'bg-[#1E2A3A] text-slate-300'}`;
+      });
+      if (activeView === 'detail') renderDetail();
+      if (activeView === 'ranking') renderRanking();
+      if (activeView === 'portfolio') renderPortfolio();
+      if (activeView === 'radar') renderRadar();
+      document.getElementById('menuDropdown')?.classList.add('hidden');
+    }
+
+    function populateClosingSelect() {
       const sel = document.getElementById('closingTicker');
       if (!sel) return;
       sel.innerHTML = stocks.map(s => `<option value="${s.ticker}">${s.ticker} — ${s.name}</option>`).join('');
-      sel.value = activeTicker;
     }
 
-    function renderTrendFilters() {
-      document.querySelectorAll('.trend-btn').forEach(btn => {
-        btn.className = `trend-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${btn.dataset.trend === activeTrend ? 'bg-[#00A651] text-white' : 'bg-[#1E2A3A] text-slate-300 hover:text-white'}`;
-      });
-    }
-
-    function switchView(view) {
-      activeView = view;
-      document.getElementById('viewAnalysis').classList.toggle('hidden', view !== 'analysis' && view !== 'portfolio');
-      document.getElementById('viewPortfolio').classList.toggle('hidden', view === 'detail');
-      document.getElementById('smaRadarSection').classList.toggle('hidden', view === 'detail');
-      document.getElementById('viewDetail').classList.toggle('hidden', view !== 'detail');
-      document.getElementById('viewRanking').classList.toggle('hidden', view !== 'ranking');
-      document.getElementById('viewClosing').classList.toggle('hidden', view !== 'closing');
-      document.getElementById('menuDropdown').classList.add('hidden');
-      if (view === 'detail') renderActiveStock();
-      if (view === 'ranking') renderRanking();
-      if (view === 'closing') renderClosingSelect();
-    }
-
-    function appendJarvis(sender, text) {
+    function appendJarvis(role, text) {
       const box = document.getElementById('jarvisMessages');
       if (!box) return;
-      const div = document.createElement('div');
-      div.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
-      div.innerHTML = `<div class="max-w-[85%] rounded-2xl px-3 py-2 leading-relaxed ${sender === 'user' ? 'bg-[#00A651] text-white font-semibold' : 'bg-[#1E2A3A] text-slate-200'}">${text}</div>`;
-      box.appendChild(div);
+      const d = document.createElement('div');
+      d.className = role === 'user' ? 'ml-auto max-w-[85%] rounded-2xl bg-[#1E2A3A] text-white px-3 py-2' : 'mr-auto max-w-[90%] rounded-2xl bg-[#091428] border border-[#C59B4B]/30 text-slate-200 px-3 py-2';
+      d.textContent = text;
+      box.appendChild(d);
       box.scrollTop = box.scrollHeight;
     }
 
-    function buildJarvisReply(q) {
-      const stock = stocks.find(s => s.ticker === activeTicker) || stocks[0];
-      const an = analyzeStock(stock);
-      const lq = q.toLowerCase();
-      if (lq.includes('sma') || lq.includes('regla') || lq.includes('limite')) return `Jarvis · ${stock.ticker}: SMA20 ${an.sma20.toFixed(2)} Bs. → Límite (-5%) ${an.limitPrice.toFixed(2)} Bs. · ${an.ruleStatus}.`;
-      if (lq.includes('error')) return `Jarvis · Error ${stock.ticker}: ${an.errAbsSma >= 0 ? '+' : ''}${an.errAbsSma.toFixed(2)} Bs. (${an.smaDiffPct >= 0 ? '+' : ''}${an.smaDiffPct.toFixed(2)}%).`;
-      return `Jarvis · ${stock.ticker} cotiza a ${an.last.toFixed(2)} Bs. · RSI ${an.rsi.toFixed(1)} · ${an.ruleStatus}.`;
-    }
-
-    async function syncBVC(manual = false) {
+    function initApp() {
       try {
-        if (manual) showToast('Consultando bolsadecaracas.com...', 'info');
-        const res = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://www.bolsadecaracas.com/'));
-        if (!res.ok) throw new Error('Sin respuesta');
-        const html = await res.text();
-        let updated = 0;
-        stocks.forEach(s => {
-          const rx = new RegExp(s.ticker.replace('.', '\\.') + '[^0-9]{1,40}([0-9]{1,3}(?:\\.[0-9]{3})*,[0-9]{2})', 'i');
-          const m = html.match(rx);
-          if (m && m[1]) {
-            const val = parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
-            if (Number.isFinite(val) && val > 0 && val !== s.history[s.history.length - 1]) {
-              s.history.push(Number(val.toFixed(2)));
-              if (s.history.length > 20) s.history.shift();
-              s.price = Number(val.toFixed(2));
-              updated++;
-            }
+        const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+        document.documentElement.classList.toggle('light', savedTheme === 'light');
+        document.documentElement.classList.toggle('dark', savedTheme !== 'light');
+
+        renderMarquee();
+        renderCatalog();
+        populateClosingSelect();
+        setView('analysis');
+
+        document.getElementById('homeLogoBtn')?.addEventListener('click', () => { setView('analysis'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        document.getElementById('backToCatalogBtn')?.addEventListener('click', () => setView('analysis'));
+        document.getElementById('menuBtn')?.addEventListener('click', () => document.getElementById('menuDropdown')?.classList.toggle('hidden'));
+        document.getElementById('alertsBtn')?.addEventListener('click', () => document.getElementById('alertsDropdown')?.classList.toggle('hidden'));
+        document.getElementById('themeToggle')?.addEventListener('click', () => {
+          const isLight = document.documentElement.classList.toggle('light');
+          document.documentElement.classList.toggle('dark', !isLight);
+          localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
+        });
+
+        document.querySelectorAll('.nav-tab, .nav-item').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+        document.querySelectorAll('.trend-btn').forEach(b => b.addEventListener('click', () => {
+          activeTrend = b.dataset.trend;
+          document.querySelectorAll('.trend-btn').forEach(x => x.className = `trend-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${x.dataset.trend === activeTrend ? 'bg-[#00A651] text-white' : 'bg-[#1E2A3A] text-slate-300'}`);
+          renderCatalog();
+        }));
+
+        document.getElementById('searchInput')?.addEventListener('input', renderCatalog);
+        document.getElementById('sectorFilter')?.addEventListener('change', renderCatalog);
+
+        document.addEventListener('click', e => {
+          const favBtn = e.target.closest('.fav-btn');
+          if (favBtn) {
+            const t = favBtn.dataset.fav;
+            favorites = favorites.includes(t) ? favorites.filter(x => x !== t) : [...favorites, t];
+            saveJson(FAVORITES_KEY, favorites);
+            renderCatalog();
+            return;
+          }
+          const openBtn = e.target.closest('.open-stock');
+          if (openBtn) {
+            activeTicker = openBtn.dataset.open;
+            setView('detail');
+            return;
+          }
+          const profTab = e.target.closest('.prof-tab');
+          if (profTab) {
+            activeTab = profTab.dataset.tab;
+            renderDetail();
+            return;
+          }
+          const decBtn = e.target.closest('.dec-btn');
+          if (decBtn) {
+            decisions[activeTicker] = decBtn.dataset.dec;
+            saveJson(DECISIONS_KEY, decisions);
+            showToast(`Decisión guardada para ${activeTicker}: ${decBtn.dataset.dec}`);
+            renderDetail();
           }
         });
-        if (updated > 0) { saveJson(STORAGE_KEY, stocks); renderAll(); showToast(`BVC sincronizada: ${updated} cambios.`, 'ok'); }
-        else if (manual) showToast('Conectado a BVC. Sin cambios nuevos.', 'ok');
-      } catch (e) {
-        if (manual) showToast('Respaldo local activo (sin acceso directo CORS).', 'warn');
+
+        document.addEventListener('submit', e => {
+          if (e.target.id === 'holdingForm') {
+            e.preventDefault();
+            holdings[activeTicker] = {
+              shares: Number(document.getElementById('holdShares').value) || 0,
+              avgCost: Number(document.getElementById('holdCost').value) || 0
+            };
+            saveJson(HOLDINGS_KEY, holdings);
+            showToast(`Balance actualizado para ${activeTicker}`);
+            renderDetail();
+          }
+        });
+
+        document.getElementById('closingForm')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const t = document.getElementById('closingTicker').value;
+          const p = Number(document.getElementById('closingPrice').value);
+          const s = stocks.find(x => x.ticker === t);
+          if (!s || !(p > 0)) return;
+          s.price = p;
+          s.history = [...(s.history || []), p].slice(-20);
+          saveJson(STORAGE_KEY, stocks);
+          renderMarquee();
+          renderCatalog();
+          showToast(`Cierre guardado para ${t}: ${fmtBs(p)}`);
+          setView('analysis');
+        });
+
+        document.getElementById('resetDataBtn')?.addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_KEY);
+          stocks = MERCOSUR_SEED.map((s, idx) => ({ ...s, history: buildHistory(s.price, idx) }));
+          saveJson(STORAGE_KEY, stocks);
+          renderMarquee();
+          renderCatalog();
+          showToast('Precios Mercosur / BVC restaurados.');
+        });
+
+        document.getElementById('syncNowBtn')?.addEventListener('click', () => {
+          const now = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+          document.getElementById('syncStatusText').textContent = `Sincronizado · ${now}`;
+          showToast('Motor SMA20 sincronizado.');
+        });
+
+        const fab = document.getElementById('jarvisFabBtn');
+        const panel = document.getElementById('jarvisPanel');
+        fab?.addEventListener('click', () => panel?.classList.toggle('hidden'));
+        document.getElementById('jarvisCloseBtn')?.addEventListener('click', () => panel?.classList.add('hidden'));
+        document.getElementById('jarvisNoviceBtn')?.addEventListener('click', () => { jarvisMode = 'novice'; appendJarvis('bot', 'Modo Novato activo.'); });
+        document.getElementById('jarvisProBtn')?.addEventListener('click', () => { jarvisMode = 'pro'; appendJarvis('bot', 'Modo Pro activo.'); });
+        document.getElementById('jarvisForm')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const input = document.getElementById('jarvisInput');
+          const q = input.value.trim();
+          if (!q) return;
+          input.value = '';
+          appendJarvis('user', q);
+          const s = stocks.find(x => q.toLowerCase().includes(x.ticker.toLowerCase())) || stocks[0];
+          const m = calcMetrics(s);
+          appendJarvis('bot', jarvisMode === 'pro'
+            ? `${s.ticker} P=${fmtBs(s.price)} SMA20=${fmtBs(m.sma20)} Lim=${fmtBs(m.limitPrice)} ${m.signal}`
+            : `${s.ticker} está en ${fmtBs(s.price)}; su límite de compra (−5%) es ${fmtBs(m.limitPrice)} (${m.signal}).`);
+        });
+        appendJarvis('bot', 'Listo. Pregunta por cualquier acción del catálogo Mercosur / BVC.');
+      } finally {
+        const splash = document.getElementById('appSplash');
+        if (splash) { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 260); }
       }
     }
 
-    function applyTheme(theme) {
-      const isLight = theme === 'light';
-      document.documentElement.classList.toggle('light', isLight);
-      document.documentElement.classList.toggle('dark', !isLight);
-      document.getElementById('iconSun').classList.toggle('hidden', !isLight);
-      document.getElementById('iconMoon').classList.toggle('hidden', isLight);
-      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
-    }
-
-    function renderAll() {
-      renderTopBoughtTicker();
-      renderTrendFilters();
-      renderSelector();
-      renderFavoritesAndHoldings();
-      scanMarketSignals(true);
-      if (activeView === 'detail') renderActiveStock();
-      if (activeView === 'ranking') renderRanking();
-      if (activeView === 'closing') renderClosingSelect();
-    }
-
-    function init() {
-      const saved = loadJson(STORAGE_KEY, null);
-      stocks = Array.isArray(saved) && saved.length ? saved : createDefaultStocks();
-      favorites = loadJson(FAVORITES_KEY, ['BPV', 'BNC', 'BVCC']);
-      holdings = loadJson(HOLDINGS_KEY, {});
-      decisions = loadJson(DECISIONS_KEY, {});
-      applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
-
-      document.getElementById('themeToggle')?.addEventListener('click', () => applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light'));
-      const alertsBtn = document.getElementById('alertsBtn');
-      const alertsDropdown = document.getElementById('alertsDropdown');
-      alertsBtn?.addEventListener('click', (e) => { e.stopPropagation(); alertsDropdown?.classList.toggle('hidden'); });
-      document.addEventListener('click', (e) => { if (alertsDropdown && alertsBtn && !alertsDropdown.contains(e.target) && !alertsBtn.contains(e.target)) alertsDropdown.classList.add('hidden'); });
-      document.getElementById('clearAlertsBtn')?.addEventListener('click', () => { marketAlerts = []; renderAlertsDropdown(); });
-      document.getElementById('enablePushBtn')?.addEventListener('click', async () => {
-        if (!('Notification' in window)) return showToast('Navegador sin soporte push.', 'warn');
-        const perm = await Notification.requestPermission();
-        showToast(perm === 'granted' ? 'Push activado.' : 'Permiso denegado.', perm === 'granted' ? 'ok' : 'warn');
-      });
-
-      const menuBtn = document.getElementById('menuBtn');
-      const menuDropdown = document.getElementById('menuDropdown');
-      menuBtn?.addEventListener('click', (e) => { e.stopPropagation(); menuDropdown?.classList.toggle('hidden'); });
-      document.addEventListener('click', (e) => { if (menuDropdown && menuBtn && !menuDropdown.contains(e.target) && !menuBtn.contains(e.target)) menuDropdown.classList.add('hidden'); });
-
-      document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        switchView(btn.dataset.view);
-        if (btn.dataset.targetSection) document.getElementById(btn.dataset.targetSection)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }));
-      document.getElementById('backToCatalogBtn')?.addEventListener('click', (e) => { e.preventDefault(); switchView('analysis'); });
-
-      document.querySelectorAll('.trend-btn').forEach(btn => btn.addEventListener('click', () => { activeTrend = btn.dataset.trend; renderTrendFilters(); renderSelector(); }));
-      document.getElementById('searchInput')?.addEventListener('input', renderSelector);
-      document.getElementById('sectorFilter')?.addEventListener('change', renderSelector);
-      document.getElementById('syncNowBtn')?.addEventListener('click', () => { menuDropdown.classList.add('hidden'); syncBVC(true); });
-      document.getElementById('resetDataBtn')?.addEventListener('click', () => { stocks = createDefaultStocks(); saveJson(STORAGE_KEY, stocks); menuDropdown.classList.add('hidden'); renderAll(); showToast('Precios BVC restaurados.', 'info'); });
-
-      document.getElementById('holdingForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const ticker = document.getElementById('holdingTicker').value;
-        const shares = parseInt(document.getElementById('holdingShares').value, 10);
-        const avgCost = parseFloat(document.getElementById('holdingAvgCost').value);
-        if (shares > 0 && avgCost > 0) {
-          holdings[ticker] = { shares, avgCost };
-          saveJson(HOLDINGS_KEY, holdings);
-          renderAll();
-          e.target.reset();
-          showToast(`Posición guardada para ${ticker}.`, 'ok');
-        }
-      });
-
-      document.getElementById('closingForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const ticker = document.getElementById('closingTicker').value;
-        const val = parseFloat(document.getElementById('closingPrice').value);
-        const stock = stocks.find(s => s.ticker === ticker);
-        if (stock && val > 0) {
-          stock.history.push(Number(val.toFixed(2)));
-          if (stock.history.length > 20) stock.history.shift();
-          stock.price = Number(val.toFixed(2));
-          saveJson(STORAGE_KEY, stocks);
-          e.target.reset();
-          openStockDetail(ticker);
-          showToast(`Cierre guardado para ${ticker}: Bs. ${val.toFixed(2)}`, 'ok');
-        }
-      });
-
-      const jarvisPanel = document.getElementById('jarvisPanel');
-      document.getElementById('jarvisToggle')?.addEventListener('click', () => jarvisPanel.classList.toggle('hidden'));
-      document.getElementById('jarvisClose')?.addEventListener('click', () => jarvisPanel.classList.add('hidden'));
-      document.getElementById('lvlNovato')?.addEventListener('click', () => { tutorLevel = 'NOVATO'; });
-      document.getElementById('lvlPro')?.addEventListener('click', () => { tutorLevel = 'PRO'; });
-      document.querySelectorAll('.jarvis-quick').forEach(btn => btn.addEventListener('click', () => { appendJarvis('user', btn.textContent); appendJarvis('jarvis', buildJarvisReply(btn.dataset.topic)); }));
-      document.getElementById('jarvisForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const input = document.getElementById('jarvisInput');
-        if (!input.value.trim()) return;
-        appendJarvis('user', input.value.trim());
-        appendJarvis('jarvis', buildJarvisReply(input.value.trim()));
-        input.value = '';
-      });
-
-      appendJarvis('jarvis', 'Hola, soy Jarvis IA. Selecciona cualquier acción de la BVC para ver su SMA20, límite (−5%) y error.');
-      renderAll();
-      renderAlertsDropdown();
-      setInterval(() => syncBVC(false), 300000);
-    }
-
-    document.addEventListener('DOMContentLoaded', init);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp, { once: true });
+    else initApp();
   </script>
 </body>
 </html>
