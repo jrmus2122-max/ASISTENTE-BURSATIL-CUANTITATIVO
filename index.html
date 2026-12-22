@@ -41,7 +41,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-[#091428] text-slate-100 min-h-screen transition-colors duration-200">
+<body class="bg-[#091428] text-slate-100 min-h-screen overflow-x-hidden transition-colors duration-200">
 
   <!-- TIRA SUPERIOR: MÁS COMPRADAS -->
   <div class="bg-[#060E1C] border-b border-[#1E2A3A] text-xs">
@@ -114,7 +114,7 @@
             <span id="alertsBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#00A651] text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
           </button>
 
-          <div id="alertsDropdown" class="hidden absolute right-0 mt-2 w-80 max-w-[92vw] rounded-2xl bv-surface bg-[#0F1B2E] border border-[#1E2A3A] shadow-2xl p-3 space-y-2 z-50">
+          <div id="alertsDropdown" class="hidden fixed sm:absolute right-3 sm:right-0 left-3 sm:left-auto mt-2 w-auto sm:w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl bv-surface bg-[#0F1B2E] border border-[#1E2A3A] shadow-2xl p-3 space-y-2 z-50">
             <div class="flex items-center justify-between border-b border-[#1E2A3A] pb-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-[#C59B4B]">Alertas · Compra / No Compra</span>
               <div class="flex items-center gap-2">
@@ -136,7 +136,7 @@
             </svg>
           </button>
 
-          <div id="menuDropdown" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bv-surface bg-[#0F1B2E] border border-[#1E2A3A] shadow-2xl p-2 space-y-1 z-50">
+          <div id="menuDropdown" class="hidden fixed sm:absolute right-3 sm:right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl bv-surface bg-[#0F1B2E] border border-[#1E2A3A] shadow-2xl p-2 space-y-1 z-50">
             <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#C59B4B]">Navegación</div>
             <button data-view="analysis" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E2A3A] flex items-center gap-2 transition">
               <span>📊</span> Catálogo &amp; Análisis SMA20
@@ -280,7 +280,7 @@
 
       <div id="activeHeader" class="bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-5"></div>
       <div id="stockProfileMenu" class="bv-surface rounded-3xl bg-[#0F1B2E] border border-[#C59B4B]/40 p-5 space-y-4"></div>
-      <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      <div id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
 
       <div class="bv-surface rounded-3xl bg-[#0F1B2E] border border-[#1E2A3A] p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -359,13 +359,13 @@
 
   <!-- BOTÓN FLOTANTE JARVIS IA -->
   <button id="jarvisToggle" type="button" aria-label="Abrir asesor Jarvis IA"
-    class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#091428] border-2 border-[#C59B4B] text-white shadow-2xl hover:scale-105 transition">
+    class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-[#091428] border-2 border-[#C59B4B] text-white shadow-2xl hover:scale-105 transition">
     <span class="w-2.5 h-2.5 rounded-full bg-[#00A651] animate-pulse"></span>
     <span class="text-xs font-extrabold tracking-wide">Jarvis <span class="text-[#C59B4B]">IA</span></span>
   </button>
 
   <!-- PANEL FLOTANTE JARVIS IA -->
-  <div id="jarvisPanel" class="hidden fixed bottom-20 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm rounded-3xl bv-surface bg-[#0F1B2E] border border-[#C59B4B]/50 shadow-2xl flex flex-col overflow-hidden" style="max-height: 75vh;">
+  <div id="jarvisPanel" class="hidden fixed bottom-20 right-3 left-3 sm:left-auto sm:right-5 z-50 w-auto sm:w-full max-w-sm rounded-3xl bv-surface bg-[#0F1B2E] border border-[#C59B4B]/50 shadow-2xl flex flex-col overflow-hidden" style="max-height: 72vh;">
     <div class="px-4 py-3 bg-[#091428] border-b border-[#1E2A3A] flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-[#00A651]"></span>
@@ -705,8 +705,8 @@
         const userDec = decisions[s.ticker];
         return `
           <div class="relative rounded-2xl border transition ${s.ticker === activeTicker ? 'bg-[#091428] border-[#C59B4B]' : 'bv-subsurface bg-[#091428]/50 border-[#1E2A3A] hover:border-slate-600'}">
-            <button type="button" data-ticker="${s.ticker}" class="stock-btn w-full text-left p-3 pr-10 flex items-center justify-between gap-2">
-              <div class="min-w-0">
+            <button type="button" data-ticker="${s.ticker}" class="stock-btn w-full text-left p-3 pr-12 flex items-center justify-between gap-2 min-w-0">
+              <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-extrabold text-sm bv-title text-white">${s.ticker}</span>
                   <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${an.ruleClass}">${an.ruleKey}</span>
@@ -720,7 +720,7 @@
                 <div class="font-mono text-[10px] ${an.smaDiffPct <= -5 ? 'text-[#00A651]' : an.smaDiffPct < 0 ? 'text-[#C59B4B]' : 'text-rose-400'}">${an.smaDiffPct >= 0 ? '+' : ''}${an.smaDiffPct.toFixed(1)}% SMA</div>
               </div>
             </button>
-            <button type="button" data-fav="${s.ticker}" class="fav-btn absolute top-2.5 right-2.5 text-sm leading-none ${isFav ? 'text-[#C59B4B]' : 'text-slate-500 hover:text-[#C59B4B]'}">${isFav ? '★' : '☆'}</button>
+            <button type="button" data-fav="${s.ticker}" aria-label="Favorito ${s.ticker}" class="fav-btn z-10 top-2.5 right-2.5 w-7 h-7 rounded-lg flex items-center justify-center absolute text-sm leading-none ${isFav ? 'text-[#C59B4B]' : 'text-slate-400 hover:text-[#C59B4B]'}">${isFav ? '★' : '☆'}</button>
           </div>
         `;
       }).join('') : `<div class="p-4 text-center text-xs text-slate-400">No hay acciones que coincidan con el filtro.</div>`;
@@ -1063,8 +1063,8 @@
       document.getElementById('themeToggle')?.addEventListener('click', () => applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light'));
       const alertsBtn = document.getElementById('alertsBtn');
       const alertsDropdown = document.getElementById('alertsDropdown');
-      alertsBtn?.addEventListener('click', (e) => { e.stopPropagation(); alertsDropdown.classList.toggle('hidden'); });
-      document.addEventListener('click', (e) => { if (!alertsDropdown.contains(e.target) && !alertsBtn.contains(e.target)) alertsDropdown.classList.add('hidden'); });
+      alertsBtn?.addEventListener('click', (e) => { e.stopPropagation(); alertsDropdown?.classList.toggle('hidden'); });
+      document.addEventListener('click', (e) => { if (alertsDropdown && alertsBtn && !alertsDropdown.contains(e.target) && !alertsBtn.contains(e.target)) alertsDropdown.classList.add('hidden'); });
       document.getElementById('clearAlertsBtn')?.addEventListener('click', () => { marketAlerts = []; renderAlertsDropdown(); });
       document.getElementById('enablePushBtn')?.addEventListener('click', async () => {
         if (!('Notification' in window)) return showToast('Navegador sin soporte push.', 'warn');
@@ -1074,8 +1074,8 @@
 
       const menuBtn = document.getElementById('menuBtn');
       const menuDropdown = document.getElementById('menuDropdown');
-      menuBtn?.addEventListener('click', (e) => { e.stopPropagation(); menuDropdown.classList.toggle('hidden'); });
-      document.addEventListener('click', (e) => { if (!menuDropdown.contains(e.target) && !menuBtn.contains(e.target)) menuDropdown.classList.add('hidden'); });
+      menuBtn?.addEventListener('click', (e) => { e.stopPropagation(); menuDropdown?.classList.toggle('hidden'); });
+      document.addEventListener('click', (e) => { if (menuDropdown && menuBtn && !menuDropdown.contains(e.target) && !menuBtn.contains(e.target)) menuDropdown.classList.add('hidden'); });
 
       document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', (e) => {
         e.preventDefault();
