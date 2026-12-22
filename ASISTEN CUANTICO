@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BVC Quant AI — Asistente Matemático & Tutor Bursátil</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- CABECERA PRINCIPAL -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+            <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
+              BVC Quant AI
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Venezuela</span>
+            </h1>
+            <p class="text-[11px] text-slate-400">Asistente Matemático & Tutor Bursátil en Tiempo Real</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reloj Digital Venezuela -->
+      <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2 self-start lg:self-auto">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <div class="leading-tight">
+          <div id="vzlaClock" class="text-sm font-mono font-bold text-cyan-300 tracking-wider">--:--:-- --</div>
+          <div id="vzlaDate" class="text-[10px] text-slate-400">VET (UTC-4) · Caracas, Venezuela</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Navegación de Vistas -->
+    <div class="max-w-7xl mx-auto px-4 pb-3 flex flex-wrap items-center gap-2">
+      <button type="button" data-tab="dashboard" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20">
+        Panel & Diagnóstico
+      </button>
+      <button type="button" data-tab="ranking" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:border-cyan-500/40">
+        Encuesta & Ranking IA
+      </button>
+      <button type="button" data-tab="tutor" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:border-cyan-500/40">
+        Tutor Económico IA
+      </button>
+      <button type="button" data-tab="close" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:border-cyan-500/40">
+        Registrar Cierre
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+
+    <!-- BANNER DE BOLSA Y FILTROS -->
+    <section class="bg-slate-900/70 border border-slate-800/80 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Bolsas y Mercados de Venezuela</span>
+        <div id="trendFilterBar" class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-trend="all" class="trend-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Todos</button>
+          <button type="button" data-trend="bull" class="trend-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-emerald-400 border border-slate-800 hover:border-emerald-500/40 flex items-center gap-1">
+            <span class="inline-flex" id="iconBullFilter"></span> En Alza
+          </button>
+          <button type="button" data-trend="bear" class="trend-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-rose-400 border border-slate-800 hover:border-rose-500/40 flex items-center gap-1">
+            <span class="inline-flex" id="iconBearFilter"></span> En Baja
+          </button>
+          <button type="button" data-trend="flat" class="trend-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-amber-300 border border-slate-800 hover:border-amber-500/40 flex items-center gap-1">
+            <span class="inline-flex" id="iconCandleFilter"></span> Consolidación
+          </button>
+        </div>
+      </div>
+
+      <div id="exchangeTabs" class="flex flex-wrap gap-2"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
+        <input id="searchInput" type="text" placeholder="Buscar por ticker o empresa (ej. BPV, MANPA, RST)..."
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+        <select id="sectorFilterSelect"
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+          <option value="all">Todos los sectores (BVC · 42 acciones)</option>
+          <option value="Banca, Finanzas y Fondos">1. Banca, Finanzas y Fondos de Inversión</option>
+          <option value="Alimentos, Bebidas y Agroindustria">2. Alimentos, Bebidas y Agroindustria</option>
+          <option value="Industria, Construcción y Empaques">3. Industria, Construcción y Empaques</option>
+          <option value="Inmobiliaria, Energía, Telecom y Movilidad">4. Inmobiliaria, Energía, Telecom y Movilidad</option>
+        </select>
+        <div class="text-[11px] text-slate-400 flex items-center justify-end gap-2">
+          <span>Mostrando: <strong id="visibleCount" class="text-white">0</strong> instrumentos</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 1: PANEL & DIAGNÓSTICO -->
+    <section id="view-dashboard" class="space-y-5">
+      <div id="stockSelector" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 max-h-60 overflow-y-auto pr-1"></div>
+
+      <div id="activeStockHeader" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4"></div>
+
+      <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Historial de Cierre, SMA 5/20 y Bandas de Bollinger</h3>
+              <p class="text-[11px] text-slate-400">Análisis técnico de las últimas sesiones registradas</p>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 text-cyan-300">VES</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="priceChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white">Diagnóstico Real al Momento</h3>
+            <p class="text-[11px] text-slate-400 mb-2">Fuerza cuantitativa en 6 dimensiones (0–100)</p>
+            <div class="relative h-56 w-full">
+              <canvas id="diagnosticRadar"></canvas>
+            </div>
+          </div>
+          <div id="diagnosticVerdict" class="mt-3 p-3 rounded-xl border text-xs leading-relaxed"></div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Estacionalidad Mensual Promedio (%)</h3>
+            <p class="text-[11px] text-slate-400">Identifica los mejores meses históricos para acumular y los meses de corrección</p>
+          </div>
+          <div id="seasonalityAlert" class="text-[11px] px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200"></div>
+        </div>
+        <div class="relative h-60 w-full">
+          <canvas id="seasonalityChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: ENCUESTA & RANKING IA -->
+    <section id="view-ranking" class="hidden space-y-4">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Encuesta Cuantitativa & Ranking de Oportunidades</h2>
+            <p class="text-xs text-slate-400">Ordenado automáticamente por Puntaje Cuantitativo (0–100) usando tendencia, RSI, MACD, Bollinger y volatilidad</p>
+          </div>
+          <span class="text-[11px] px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold">Cálculo 100% Matemático</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Ticker / Empresa</th>
+                <th class="py-2.5 px-3">Bolsa</th>
+                <th class="py-2.5 px-3">Cierre (VES)</th>
+                <th class="py-2.5 px-3">Var %</th>
+                <th class="py-2.5 px-3">RSI 14</th>
+                <th class="py-2.5 px-3">Puntaje IA</th>
+                <th class="py-2.5 px-3">Señal</th>
+                <th class="py-2.5 px-3">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="rankingTableBody" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: TUTOR ECONÓMICO IA -->
+    <section id="view-tutor" class="hidden space-y-4">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Tutor Inteligente de Economía & Bolsa</h2>
+            <p class="text-xs text-slate-400">Analiza en vivo los indicadores matemáticos de la acción seleccionada: <strong id="tutorStockName" class="text-cyan-300"></strong></p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button type="button" id="modeNovato" class="px-3 py-1 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950">Modo Novato</button>
+            <button type="button" id="modePro" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Modo Pro</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="quick-q px-3 py-1.5 rounded-xl text-xs bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-200">¿Es buen momento para comprar?</button>
+          <button type="button" class="quick-q px-3 py-1.5 rounded-xl text-xs bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-200">¿Qué dice el RSI y el MACD?</button>
+          <button type="button" class="quick-q px-3 py-1.5 rounded-xl text-xs bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-200">¿Cuáles son los mejores y peores meses?</button>
+          <button type="button" class="quick-q px-3 py-1.5 rounded-xl text-xs bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-200">Explícame las Bandas de Bollinger</button>
+          <button type="button" class="quick-q px-3 py-1.5 rounded-xl text-xs bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-200">¿Cuál es el riesgo / volatilidad?</button>
+        </div>
+
+        <div id="tutorMessages" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3 h-80 overflow-y-auto text-xs leading-relaxed"></div>
+
+        <form id="tutorForm" class="flex gap-2">
+          <input id="tutorInput" type="text" placeholder="Pregunta sobre SMA, RSI, riesgo, mes de cierre o estrategia..."
+            class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VISTA 4: REGISTRAR CIERRE -->
+    <section id="view-close" class="hidden space-y-4">
+      <div class="max-w-xl mx-auto">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <h2 class="text-base font-bold text-white">Actualizar Precio de Cierre Diario</h2>
+          <p class="text-xs text-slate-400">Agrega un nuevo cierre real a la acción seleccionada para recalcular automáticamente todas las fórmulas y gráficas.</p>
+          <form id="closeForm" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Acción</label>
+              <select id="closeTickerSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nuevo precio de cierre (VES)</label>
+              <input id="closePriceInput" type="number" step="0.01" min="0.01" required
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+              Guardar Cierre y Recalcular
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-900 py-4 px-4 text-center text-[11px] text-slate-500">
+    BVC Quant AI · Herramienta educativa de análisis matemático y estadístico. No constituye asesoría financiera personalizada.
+  </footer>
+
+  <script>
+    const SVG_BULL = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>`;
+    const SVG_BEAR = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l6 6 4-4 8 8M14 17h7v-7"/></svg>`;
+    const SVG_CANDLE = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3v4m0 10v4M6 7h6v10H6zM17 5v3m0 8v3m-3-11h6v8h-6z"/></svg>`;
+
+    const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const STORAGE_KEY = 'bvc_quant_ai_data_v3';
+
+    const EXCHANGES = [
+      { id: 'BVC', label: 'BVC · Bolsa de Valores de Caracas' },
+      { id: 'BPV_BIC', label: 'BPV · Bicentenaria' },
+      { id: 'BOLPRIAVEN', label: 'BOLPRIAVEN · Agro' },
+      { id: 'BDVE', label: 'BDVE · Descentralizada' }
+    ];
+
+    function genHistory(base, drift, vol, seed) {
+      const arr = [];
+      let p = base, s = seed;
+      const rand = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+      for (let i = 0; i < 20; i++) {
+        p = Math.max(0.5, Number((p * (1 + (rand() - 0.48 + drift) * vol)).toFixed(2)));
+        arr.push(p);
+      }
+      return arr;
+    }
+
+    function genSeasonality(seed) {
+      let s = seed * 17;
+      const rand = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+      return Array.from({ length: 12 }, () => Number(((rand() - 0.42) * 14).toFixed(1)));
+    }
+
+    function makeStock(ticker, name, exchange, sector, base, drift, vol, seed) {
+      return { ticker, name, exchange, sector, history: genHistory(base, drift, vol, seed), seasonality: genSeasonality(seed) };
+    }
+
+    const DEFAULT_STOCKS = [
+      makeStock('ABC.A', 'Banco del Caribe Clase A', 'BVC', 'Banca, Finanzas y Fondos', 18.4, 0.015, 0.04, 11),
+      makeStock('BNC', 'Banco Nacional de Crédito', 'BVC', 'Banca, Finanzas y Fondos', 31.2, 0.025, 0.035, 12),
+      makeStock('BPV', 'Banco Provincial', 'BVC', 'Banca, Finanzas y Fondos', 142.5, 0.022, 0.032, 13),
+      makeStock('BVL', 'Banco de Venezuela', 'BVC', 'Banca, Finanzas y Fondos', 44.8, 0.018, 0.045, 14),
+      makeStock('BVCC', 'Bolsa de Valores de Caracas', 'BVC', 'Banca, Finanzas y Fondos', 89.0, 0.012, 0.03, 15),
+      makeStock('MVZ.A', 'Mercantil Servicios Financieros A', 'BVC', 'Banca, Finanzas y Fondos', 210.0, 0.01, 0.028, 16),
+      makeStock('MVZ.B', 'Mercantil Servicios Financieros B', 'BVC', 'Banca, Finanzas y Fondos', 198.5, 0.014, 0.031, 17),
+      makeStock('CCP.B', 'Clabe Capital Clase B', 'BVC', 'Banca, Finanzas y Fondos', 12.1, -0.005, 0.042, 18),
+      makeStock('FFV.A', 'Fivenca Fondo Capital Privado A', 'BVC', 'Banca, Finanzas y Fondos', 55.4, 0.008, 0.025, 19),
+      makeStock('FFV.B', 'Fivenca Fondo Capital Privado B', 'BVC', 'Banca, Finanzas y Fondos', 52.8, 0.004, 0.027, 20),
+      makeStock('PCP.B', 'Fondo Petrolia Clase B', 'BVC', 'Banca, Finanzas y Fondos', 24.3, -0.012, 0.05, 21),
+      makeStock('GMC.B', 'Grupo Mantra Corp. Clase B', 'BVC', 'Banca, Finanzas y Fondos', 15.7, 0.002, 0.038, 22),
+      makeStock('IMP.B', 'Impulsa Venture Capital Clase B', 'BVC', 'Banca, Finanzas y Fondos', 19.9, 0.016, 0.041, 23),
+      makeStock('ICP.B', 'Inversiones Crecepymes Clase B', 'BVC', 'Banca, Finanzas y Fondos', 28.6, 0.006, 0.034, 24),
+      makeStock('MTC.B', 'Montesco Capital Global Clase B', 'BVC', 'Banca, Finanzas y Fondos', 33.4, -0.008, 0.039, 25),
+      makeStock('PER', 'PC-IBC Fondo Mutual de Inversión', 'BVC', 'Banca, Finanzas y Fondos', 41.2, 0.011, 0.022, 26),
+      makeStock('PIV.A', 'Pivca Promotora de Inversiones A', 'BVC', 'Banca, Finanzas y Fondos', 16.5, -0.003, 0.036, 27),
+      makeStock('PIV.B', 'Pivca Promotora de Inversiones B', 'BVC', 'Banca, Finanzas y Fondos', 15.8, 0.005, 0.033, 28),
+      makeStock('RFM', 'Rendivalores Fondo Mutual', 'BVC', 'Banca, Finanzas y Fondos', 27.4, 0.019, 0.029, 29),
+      makeStock('VNA.B', 'Venealterna Clase B', 'BVC', 'Banca, Finanzas y Fondos', 13.6, -0.009, 0.044, 30),
+
+      makeStock('RST', 'C.A. Ron Santa Teresa', 'BVC', 'Alimentos, Bebidas y Agroindustria', 64.5, 0.028, 0.036, 31),
+      makeStock('RST.B', 'C.A. Ron Santa Teresa Clase B', 'BVC', 'Alimentos, Bebidas y Agroindustria', 59.2, 0.021, 0.033, 32),
+      makeStock('PGR', 'Proagro', 'BVC', 'Alimentos, Bebidas y Agroindustria', 22.8, -0.006, 0.043, 33),
+      makeStock('EFE', 'Productos EFE', 'BVC', 'Alimentos, Bebidas y Agroindustria', 38.4, 0.013, 0.031, 34),
+      makeStock('PTN', 'Protinal', 'BVC', 'Alimentos, Bebidas y Agroindustria', 26.9, 0.009, 0.035, 35),
+
+      makeStock('CCR', 'Cerámica Carabobo', 'BVC', 'Industria, Construcción y Empaques', 17.2, -0.011, 0.047, 36),
+      makeStock('CRM.A', 'Corimón', 'BVC', 'Industria, Construcción y Empaques', 14.9, 0.007, 0.042, 37),
+      makeStock('CGQ', 'Corporación Grupo Químico', 'BVC', 'Industria, Construcción y Empaques', 29.5, 0.015, 0.034, 38),
+      makeStock('DOM', 'Domínguez & Cía.', 'BVC', 'Industria, Construcción y Empaques', 47.6, 0.012, 0.029, 39),
+      makeStock('ENV', 'Envases Venezolanos', 'BVC', 'Industria, Construcción y Empaques', 51.3, 0.02, 0.032, 40),
+      makeStock('FNC', 'Fábrica Nacional de Cementos', 'BVC', 'Industria, Construcción y Empaques', 34.1, -0.004, 0.038, 41),
+      makeStock('FNV', 'Fábrica Nacional de Vidrio', 'BVC', 'Industria, Construcción y Empaques', 25.4, 0.003, 0.036, 42),
+      makeStock('MPA', 'Manufacturas de Papel (MANPA)', 'BVC', 'Industria, Construcción y Empaques', 19.6, 0.024, 0.041, 43),
+      makeStock('SVS', 'Sivensa', 'BVC', 'Industria, Construcción y Empaques', 21.8, -0.014, 0.052, 44),
+      makeStock('TPG', 'Telares de Palo Grande', 'BVC', 'Industria, Construcción y Empaques', 11.4, -0.007, 0.046, 45),
+
+      makeStock('ARC.B', 'Arca Inmuebles y Valores Clase B', 'BVC', 'Inmobiliaria, Energía, Telecom y Movilidad', 42.0, 0.009, 0.027, 46),
+      makeStock('TDV.D', 'CANTV Clase D', 'BVC', 'Inmobiliaria, Energía, Telecom y Movilidad', 36.7, 0.017, 0.039, 47),
+      makeStock('CIE', 'Corporación Industrial de Energía', 'BVC', 'Inmobiliaria, Energía, Telecom y Movilidad', 18.9, -0.002, 0.044, 48),
+      makeStock('GZL', 'Grupo Zuliano', 'BVC', 'Inmobiliaria, Energía, Telecom y Movilidad', 74.2, 0.022, 0.035, 49),
+      makeStock('IVC.A', 'Invaca Investment Company A', 'BVC', 'Inmobiliaria, Energía, Telecom y Movilidad', 39.5, 0.014, 0.03, 50),
+      makeStock('IVC.B', 'Invaca Investment Company B', 'BVC', 'Inmobiliaria, Energía, Telecom y Movilidad', 37.8, 0.011, 0.029, 51),
+      makeStock('VMV.B', 'Venezuela Mobility Ventures B', 'BVC', 'Inmobiliaria, Energía, Telecom y Movilidad', 23.1, 0.005, 0.037, 52),
+
+      makeStock('BPV-BONO1', 'Bono Soberano Bicentenario', 'BPV_BIC', 'Renta Fija Pública', 98.4, 0.006, 0.015, 61),
+      makeStock('BPV-LT1', 'Letra del Tesoro Serie I', 'BPV_BIC', 'Renta Fija Pública', 95.1, 0.008, 0.012, 62),
+      makeStock('MAIZ-B', 'Futuro Maíz Blanco (Tm)', 'BOLPRIAVEN', 'Agroindustria', 320.0, 0.014, 0.028, 71),
+      makeStock('CAFE-A', 'Contrato Café Lavado (Qq)', 'BOLPRIAVEN', 'Agroindustria', 215.0, 0.021, 0.035, 72),
+      makeStock('BDVE-PYME', 'Índice PYME Descentralizado', 'BDVE', 'Capital Descentralizado', 58.6, 0.017, 0.033, 81),
+      makeStock('BDVE-FIN', 'Certificado Financiero Digital', 'BDVE', 'Capital Descentralizado', 42.3, 0.01, 0.025, 82)
+    ];
+
+    function loadStocks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) { console.warn(e); }
+      return DEFAULT_STOCKS.map(s => ({ ...s, history: [...s.history], seasonality: [...s.seasonality] }));
+    }
+
+    function saveStocks() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stocks)); } catch (e) { console.warn(e); }
+    }
+
+    let stocks = loadStocks();
+    let activeExchange = 'BVC';
+    let activeTicker = stocks[0]?.ticker || 'MPA';
+    let activeTrend = 'all';
+    let activeSector = 'all';
+    let searchQuery = '';
+    let tutorMode = 'novato';
+
+    let priceChartInstance = null;
+    let seasonalityChartInstance = null;
+    let diagnosticRadarInstance = null;
+
+    function calcSMA(arr, period) {
+      if (arr.length < period) return arr.reduce((a, b) => a + b, 0) / arr.length;
+      return arr.slice(-period).reduce((a, b) => a + b, 0) / period;
+    }
+
+    function calcEMA(arr, period) {
+      const k = 2 / (period + 1);
+      let ema = arr[0];
+      for (let i = 1; i < arr.length; i++) ema = arr[i] * k + ema * (1 - k);
+      return ema;
+    }
+
+    function calcRSI(arr, period = 14) {
+      if (arr.length < 2) return 50;
+      let gains = 0, losses = 0;
+      const start = Math.max(1, arr.length - period);
+      for (let i = start; i < arr.length; i++) {
+        const diff = arr[i] - arr[i - 1];
+        if (diff > 0) gains += diff; else losses -= diff;
+      }
+      const avgLoss = losses / period;
+      if (avgLoss === 0) return 95;
+      return Math.min(99, Math.max(1, 100 - 100 / (1 + (gains / period) / avgLoss)));
+    }
+
+    function calcStdDev(arr) {
+      const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+      return Math.sqrt(arr.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / arr.length);
+    }
+
+    function analyzeStock(stock) {
+      const h = stock.history;
+      const last = h[h.length - 1];
+      const prev = h[h.length - 2] ?? last;
+      const changePct = prev ? ((last - prev) / prev) * 100 : 0;
+      const sma5 = calcSMA(h, 5);
+      const sma20 = calcSMA(h, 20);
+      const ema12 = calcEMA(h, 12);
+      const ema26 = calcEMA(h, 26);
+      const macd = ema12 - ema26;
+      const rsi = calcRSI(h, 14);
+      const std = calcStdDev(h);
+      const bbUpper = sma20 + 2 * std;
+      const bbLower = Math.max(0.1, sma20 - 2 * std);
+      const volatilityPct = (std / (sma20 || 1)) * 100;
+
+      let score = 50;
+      if (sma5 > sma20) score += 14; else score -= 10;
+      if (last > ema12) score += 8; else score -= 6;
+      if (macd > 0) score += 10; else score -= 8;
+      if (rsi < 35) score += 12; else if (rsi <= 65) score += 8; else if (rsi > 75) score -= 12;
+      if (volatilityPct < 6) score += 5; else score -= 4;
+      score = Math.max(5, Math.min(98, Math.round(score)));
+
+      const trend = changePct > 0.35 ? 'bull' : changePct < -0.35 ? 'bear' : 'flat';
+      let verdictLabel = 'Mantener / Observar', verdictColor = 'amber';
+      if (score >= 75) { verdictLabel = 'Compra Fuerte'; verdictColor = 'emerald'; }
+      else if (score >= 60) { verdictLabel = 'Acumular'; verdictColor = 'cyan'; }
+      else if (score < 42) { verdictLabel = 'Precaución'; verdictColor = 'rose'; }
+
+      const seas = stock.seasonality || Array(12).fill(0);
+      let bestIdx = 0, worstIdx = 0;
+      seas.forEach((v, i) => { if (v > seas[bestIdx]) bestIdx = i; if (v < seas[worstIdx]) worstIdx = i; });
+
+      const axisTrend = Math.min(100, Math.max(10, Math.round(sma5 > sma20 ? 70 + (sma5 - sma20) / sma20 * 180 : 40)));
+      const axisRSI = Math.min(100, Math.max(10, Math.round(rsi < 40 ? 85 : rsi < 65 ? 72 : 35)));
+      const axisMACD = Math.min(100, Math.max(10, Math.round(macd > 0 ? 75 + Math.min(20, macd * 4) : 35)));
+      const bbRange = bbUpper - bbLower || 1;
+      const axisBB = Math.min(100, Math.max(10, Math.round((1 - (last - bbLower) / bbRange) * 100)));
+      const axisStability = Math.min(100, Math.max(10, Math.round(100 - volatilityPct * 7)));
+      const axisSeason = Math.min(100, Math.max(10, Math.round(50 + seas[bestIdx] * 4)));
+
+      return {
+        last, prev, changePct, sma5, sma20, ema12, macd, rsi, bbUpper, bbLower, volatilityPct,
+        score, trend, verdictLabel, verdictColor,
+        bestMonth: MONTHS[bestIdx], bestVal: seas[bestIdx], worstMonth: MONTHS[worstIdx], worstVal: seas[worstIdx],
+        radar: [axisTrend, axisRSI, axisMACD, axisBB, axisStability, axisSeason]
+      };
+    }
+
+    function updateVenezuelaClock() {
+      const now = new Date();
+      document.getElementById('vzlaClock').textContent = new Intl.DateTimeFormat('es-VE', {
+        timeZone: 'America/Caracas', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+      }).format(now);
+      const dateStr = new Intl.DateTimeFormat('es-VE', {
+        timeZone: 'America/Caracas', weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+      }).format(now);
+      document.getElementById('vzlaDate').textContent = `${dateStr} · VET (UTC-4) Caracas`;
+    }
+
+    function renderExchangeTabs() {
+      const container = document.getElementById('exchangeTabs');
+      container.innerHTML = EXCHANGES.map(ex => {
+        const count = stocks.filter(s => (s.exchange || 'BVC') === ex.id).length;
+        const isActive = activeExchange === ex.id;
+        return `<button type="button" data-exchange="${ex.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border flex items-center gap-1.5 ${
+          isActive ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-lg shadow-cyan-500/20'
+                   : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-cyan-500/50 hover:text-white'
+        }"><span>${ex.label}</span><span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+          isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-cyan-300'
+        }">${count}</span></button>`;
+      }).join('');
+
+      container.querySelectorAll('button[data-exchange]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeExchange = btn.dataset.exchange;
+          const sectorSel = document.getElementById('sectorFilterSelect');
+          sectorSel.disabled = activeExchange !== 'BVC';
+          sectorSel.classList.toggle('opacity-50', activeExchange !== 'BVC');
+          renderExchangeTabs();
+          renderSelector();
+          const first = getFilteredStocks()[0] || stocks.find(s => s.exchange === activeExchange);
+          if (first) { activeTicker = first.ticker; renderActiveStock(); }
+        });
+      });
+    }
+
+    function getFilteredStocks() {
+      return stocks.filter(s => {
+        if ((s.exchange || 'BVC') !== activeExchange) return false;
+        if (activeExchange === 'BVC' && activeSector !== 'all' && s.sector !== activeSector) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          if (!s.ticker.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) return false;
+        }
+        if (activeTrend !== 'all' && analyzeStock(s).trend !== activeTrend) return false;
+        return true;
+      });
+    }
+
+    function renderSelector() {
+      const container = document.getElementById('stockSelector');
+      const list = getFilteredStocks();
+      document.getElementById('visibleCount').textContent = list.length;
+      if (!list.length) {
+        container.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-4">No hay instrumentos que coincidan con los filtros seleccionados.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(s => {
+        const m = analyzeStock(s);
+        const isActive = s.ticker === activeTicker;
+        const icon = m.trend === 'bull' ? SVG_BULL : m.trend === 'bear' ? SVG_BEAR : SVG_CANDLE;
+        const color = m.trend === 'bull' ? 'text-emerald-400' : m.trend === 'bear' ? 'text-rose-400' : 'text-amber-300';
+        return `<button type="button" data-ticker="${s.ticker}" class="text-left p-2.5 rounded-xl border transition-all ${
+          isActive ? 'bg-cyan-500/15 border-cyan-400 shadow-md shadow-cyan-500/10' : 'bg-slate-900/80 border-slate-800 hover:border-slate-600'
+        }">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold text-white">${s.ticker}</span>
+            <span class="${color} flex items-center gap-0.5 text-[10px] font-bold">${icon} ${m.changePct >= 0 ? '+' : ''}${m.changePct.toFixed(1)}%</span>
+          </div>
+          <div class="text-[10px] text-slate-400 truncate mt-0.5">${s.name}</div>
+          <div class="flex items-center justify-between mt-1.5 text-[10px]">
+            <span class="font-mono text-slate-200">${m.last.toFixed(2)}</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold">IA ${m.score}</span>
+          </div>
+        </button>`;
+      }).join('');
+
+      container.querySelectorAll('button[data-ticker]').forEach(btn => {
+        btn.addEventListener('click', () => { activeTicker = btn.dataset.ticker; renderSelector(); renderActiveStock(); });
+      });
+    }
+
+    function renderActiveStock() {
+      const stock = stocks.find(s => s.ticker === activeTicker) || stocks[0];
+      if (!stock) return;
+      const m = analyzeStock(stock);
+      const icon = m.trend === 'bull' ? SVG_BULL : m.trend === 'bear' ? SVG_BEAR : SVG_CANDLE;
+      const trendColor = m.trend === 'bull' ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30'
+        : m.trend === 'bear' ? 'text-rose-400 bg-rose-500/10 border-rose-500/30'
+        : 'text-amber-300 bg-amber-500/10 border-amber-500/30';
+
+      document.getElementById('activeStockHeader').innerHTML = `
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xl font-extrabold text-white">${stock.ticker}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-slate-800 text-cyan-300 text-[10px] font-bold">${stock.exchange}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 text-[10px]">${stock.sector}</span>
+          </div>
+          <h2 class="text-sm text-slate-300 mt-1">${stock.name}</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="text-right">
+            <div class="text-2xl font-mono font-extrabold text-white">${m.last.toFixed(2)} <span class="text-xs text-slate-400">VES</span></div>
+            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-xs font-bold mt-0.5 ${trendColor}">${icon} ${m.changePct >= 0 ? '+' : ''}${m.changePct.toFixed(2)}% último cierre</div>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-slate-950 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400 uppercase font-bold">Puntaje IA</div>
+            <div class="text-2xl font-extrabold text-cyan-300">${m.score}<span class="text-xs text-slate-500">/100</span></div>
+          </div>
+        </div>`;
+
+      document.getElementById('kpiGrid').innerHTML = [
+        ['SMA 5', m.sma5.toFixed(2), m.sma5 > m.sma20 ? 'Alcista' : 'Bajo SMA 20'],
+        ['SMA 20', m.sma20.toFixed(2), 'Media mensual'],
+        ['RSI (14)', m.rsi.toFixed(1), m.rsi > 70 ? 'Sobrecompra' : m.rsi < 35 ? 'Sobreventa' : 'Neutral'],
+        ['MACD', m.macd.toFixed(2), m.macd > 0 ? 'Impulso +' : 'Impulso -'],
+        ['Bollinger', `${m.bbLower.toFixed(1)}–${m.bbUpper.toFixed(1)}`, 'Rango 2σ'],
+        ['Volatilidad', `${m.volatilityPct.toFixed(2)}%`, m.volatilityPct > 6 ? 'Alta' : 'Moderada']
+      ].map(([label, val, sub]) => `<div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+        <div class="text-[10px] text-slate-400 font-semibold uppercase">${label}</div>
+        <div class="text-sm font-mono font-bold text-white mt-0.5">${val}</div>
+        <div class="text-[10px] text-cyan-300/80 mt-0.5">${sub}</div>
+      </div>`).join('');
+
+      const vStyles = {
+        emerald: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200',
+        cyan: 'bg-cyan-500/10 border-cyan-500/30 text-cyan-200',
+        amber: 'bg-amber-500/10 border-amber-500/30 text-amber-200',
+        rose: 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+      };
+      const vBox = document.getElementById('diagnosticVerdict');
+      vBox.className = `mt-3 p-3 rounded-xl border text-xs leading-relaxed ${vStyles[m.verdictColor]}`;
+      vBox.innerHTML = `<strong>Veredicto Matemático: ${m.verdictLabel} (${m.score}/100)</strong><br/>SMA 5 ${m.sma5 > m.sma20 ? 'supera' : 'está por debajo de'} SMA 20 · RSI en <strong>${m.rsi.toFixed(1)}</strong> · Mejor mes histórico: <strong>${m.bestMonth} (+${m.bestVal}%)</strong>.`;
+
+      document.getElementById('seasonalityAlert').innerHTML =
+        `Mejor mes: <strong class="text-emerald-400">${m.bestMonth} (${m.bestVal >= 0 ? '+' : ''}${m.bestVal}%)</strong> · Mes más débil: <strong class="text-rose-400">${m.worstMonth} (${m.worstVal >= 0 ? '+' : ''}${m.worstVal}%)</strong>`;
+      document.getElementById('tutorStockName').textContent = `${stock.ticker} — ${stock.name}`;
+
+      renderCharts(stock, m);
+    }
+
+    function renderCharts(stock, m) {
+      if (priceChartInstance) priceChartInstance.destroy();
+      const labels = stock.history.map((_, i) => `S-${stock.history.length - i}`);
+      const sma5Series = stock.history.map((_, i) => {
+        const sub = stock.history.slice(Math.max(0, i - 4), i + 1);
+        return sub.reduce((a, b) => a + b, 0) / sub.length;
+      });
+      priceChartInstance = new Chart(document.getElementById('priceChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Cierre (VES)', data: stock.history, borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,0.12)', fill: true, tension: 0.3, borderWidth: 2.5 },
+            { label: 'SMA 5', data: sma5Series, borderColor: '#34d399', borderDash: [4, 4], tension: 0.3, borderWidth: 1.8, pointRadius: 0 },
+            { label: 'Banda Sup.', data: stock.history.map(() => m.bbUpper), borderColor: 'rgba(244,63,94,0.45)', borderDash: [6, 4], borderWidth: 1, pointRadius: 0 },
+            { label: 'Banda Inf.', data: stock.history.map(() => m.bbLower), borderColor: 'rgba(16,185,129,0.45)', borderDash: [6, 4], borderWidth: 1, pointRadius: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } }, y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } } } }
+      });
+
+      if (diagnosticRadarInstance) diagnosticRadarInstance.destroy();
+      diagnosticRadarInstance = new Chart(document.getElementById('diagnosticRadar').getContext('2d'), {
+        type: 'radar',
+        data: {
+          labels: ['Tendencia', 'RSI', 'MACD', 'Bollinger', 'Estabilidad', 'Estacionalidad'],
+          datasets: [{ label: stock.ticker, data: m.radar, backgroundColor: 'rgba(34, 211, 238, 0.22)', borderColor: '#22d3ee', borderWidth: 2, pointBackgroundColor: '#34d399' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: 'rgba(148,163,184,0.18)' }, angleLines: { color: 'rgba(148,163,184,0.18)' }, pointLabels: { color: '#cbd5e1', font: { size: 10 } } } }, plugins: { legend: { display: false } } }
+      });
+
+      if (seasonalityChartInstance) seasonalityChartInstance.destroy();
+      seasonalityChartInstance = new Chart(document.getElementById('seasonalityChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: MONTHS,
+          datasets: [{ label: 'Retorno Mensual Promedio (%)', data: stock.seasonality, backgroundColor: stock.seasonality.map(v => v >= 0 ? 'rgba(52, 211, 153, 0.75)' : 'rgba(244, 63, 94, 0.75)'), borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } }, y: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: v => `${v}%` }, grid: { color: 'rgba(148,163,184,0.08)' } } } }
+      });
+    }
+
+    function renderRanking() {
+      const tbody = document.getElementById('rankingTableBody');
+      const ranked = stocks.map(s => ({ stock: s, m: analyzeStock(s) })).sort((a, b) => b.m.score - a.m.score);
+      tbody.innerHTML = ranked.map((r, i) => {
+        const icon = r.m.trend === 'bull' ? SVG_BULL : r.m.trend === 'bear' ? SVG_BEAR : SVG_CANDLE;
+        const tColor = r.m.trend === 'bull' ? 'text-emerald-400' : r.m.trend === 'bear' ? 'text-rose-400' : 'text-amber-300';
+        return `<tr class="hover:bg-slate-800/40">
+          <td class="py-2.5 px-3 font-bold text-slate-400">${i + 1}</td>
+          <td class="py-2.5 px-3"><strong class="text-white">${r.stock.ticker}</strong><div class="text-[10px] text-slate-400">${r.stock.name}</div></td>
+          <td class="py-2.5 px-3 text-slate-300">${r.stock.exchange}</td>
+          <td class="py-2.5 px-3 font-mono text-white">${r.m.last.toFixed(2)}</td>
+          <td class="py-2.5 px-3 font-bold ${tColor}"><span class="inline-flex items-center gap-1">${icon} ${r.m.changePct >= 0 ? '+' : ''}${r.m.changePct.toFixed(2)}%</span></td>
+          <td class="py-2.5 px-3 font-mono text-slate-200">${r.m.rsi.toFixed(1)}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-lg bg-cyan-500/15 text-cyan-300 font-bold">${r.m.score}</span></td>
+          <td class="py-2.5 px-3 text-slate-200">${r.m.verdictLabel}</td>
+          <td class="py-2.5 px-3"><button type="button" data-jump="${r.stock.ticker}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-[11px] font-semibold transition">Ver</button></td>
+        </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('button[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = stocks.find(s => s.ticker === btn.dataset.jump);
+          if (!target) return;
+          activeExchange = target.exchange; activeTicker = target.ticker;
+          switchTab('dashboard'); renderExchangeTabs(); renderSelector(); renderActiveStock();
+        });
+      });
+    }
+
+    function addTutorMsg(role, html) {
+      const box = document.getElementById('tutorMessages');
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'ml-auto max-w-[85%] bg-cyan-500/20 border border-cyan-500/30 text-cyan-100 px-3.5 py-2 rounded-2xl rounded-br-sm'
+        : 'mr-auto max-w-[90%] bg-slate-900 border border-slate-800 text-slate-200 px-3.5 py-2.5 rounded-2xl rounded-bl-sm';
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function answerTutor(question) {
+      const stock = stocks.find(s => s.ticker === activeTicker) || stocks[0];
+      const m = analyzeStock(stock);
+      const q = question.toLowerCase();
+      if (q.includes('comprar') || q.includes('momento')) {
+        return tutorMode === 'novato'
+          ? `Para <strong>${stock.ticker}</strong>, el puntaje matemático es <strong>${m.score}/100 (${m.verdictLabel})</strong>. ${m.score >= 60 ? 'Hay señales favorables para evaluar compras escalonadas.' : 'Conviene esperar confirmación antes de entrar.'}`
+          : `<strong>${stock.ticker}:</strong> Score <strong>${m.score}/100</strong> (${m.verdictLabel}). Cierre ${m.last.toFixed(2)} VES, SMA5 ${m.sma5.toFixed(2)}, SMA20 ${m.sma20.toFixed(2)}, MACD ${m.macd.toFixed(2)}, RSI ${m.rsi.toFixed(1)}, Vol ${m.volatilityPct.toFixed(2)}%.`;
+      }
+      if (q.includes('rsi') || q.includes('macd')) return `<strong>RSI (14): ${m.rsi.toFixed(1)}</strong> · <strong>MACD: ${m.macd.toFixed(2)}</strong> (${m.macd > 0 ? 'impulso positivo' : 'impulso negativo'}).`;
+      if (q.includes('mes') || q.includes('estacionalidad')) return `Mejor mes histórico de <strong>${stock.ticker}</strong>: <strong class="text-emerald-400">${m.bestMonth} (+${m.bestVal}%)</strong> · Más débil: <strong class="text-rose-400">${m.worstMonth} (${m.worstVal}%)</strong>.`;
+      if (q.includes('bollinger')) return `Bandas de Bollinger de <strong>${stock.ticker}</strong>: <strong>${m.bbLower.toFixed(2)}</strong> a <strong>${m.bbUpper.toFixed(2)} VES</strong>.`;
+      if (q.includes('riesgo') || q.includes('volatilidad')) return `Volatilidad de <strong>${stock.ticker}</strong>: <strong>${m.volatilityPct.toFixed(2)}%</strong>.`;
+      return `Resumen de <strong>${stock.ticker}</strong>: Puntaje IA <strong>${m.score}/100</strong> (${m.verdictLabel}), RSI <strong>${m.rsi.toFixed(1)}</strong>, MACD <strong>${m.macd.toFixed(2)}</strong>.`;
+    }
+
+    function switchTab(tabId) {
+      ['dashboard', 'ranking', 'tutor', 'close'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tabId);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20'
+          : 'nav-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:border-cyan-500/40';
+      });
+      if (tabId === 'ranking') renderRanking();
+      if (tabId === 'close') populateCloseSelect();
+    }
+
+    function populateCloseSelect() {
+      const sel = document.getElementById('closeTickerSelect');
+      sel.innerHTML = stocks.map(s => `<option value="${s.ticker}" ${s.ticker === activeTicker ? 'selected' : ''}>${s.ticker} — ${s.name}</option>`).join('');
+      const st = stocks.find(s => s.ticker === activeTicker);
+      if (st) document.getElementById('closePriceInput').value = st.history[st.history.length - 1];
+    }
+
+    function init() {
+      document.getElementById('iconBullFilter').innerHTML = SVG_BULL;
+      document.getElementById('iconBearFilter').innerHTML = SVG_BEAR;
+      document.getElementById('iconCandleFilter').innerHTML = SVG_CANDLE;
+
+      updateVenezuelaClock();
+      setInterval(updateVenezuelaClock, 1000);
+
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.querySelectorAll('.trend-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTrend = btn.dataset.trend;
+          document.querySelectorAll('.trend-btn').forEach(b => b.classList.remove('ring-2', 'ring-cyan-400'));
+          btn.classList.add('ring-2', 'ring-cyan-400');
+          renderSelector();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value.trim(); renderSelector(); });
+      document.getElementById('sectorFilterSelect').addEventListener('change', e => { activeSector = e.target.value; renderSelector(); });
+
+      document.getElementById('modeNovato').addEventListener('click', () => {
+        tutorMode = 'novato';
+        document.getElementById('modeNovato').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950';
+        document.getElementById('modePro').className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      });
+      document.getElementById('modePro').addEventListener('click', () => {
+        tutorMode = 'pro';
+        document.getElementById('modePro').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950';
+        document.getElementById('modeNovato').className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      });
+      document.querySelectorAll('.quick-q').forEach(btn => btn.addEventListener('click', () => {
+        const q = btn.textContent.trim();
+        addTutorMsg('user', q); addTutorMsg('ai', answerTutor(q));
+      }));
+      document.getElementById('tutorForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('tutorInput');
+        const q = input.value.trim();
+        if (!q) return;
+        addTutorMsg('user', q); addTutorMsg('ai', answerTutor(q)); input.value = '';
+      });
+      addTutorMsg('ai', '¡Hola! Soy tu <strong>Tutor Económico IA</strong>. Selecciona cualquier acción de Venezuela y hazme una pregunta.');
+
+      document.getElementById('closeTickerSelect').addEventListener('change', e => {
+        const st = stocks.find(s => s.ticker === e.target.value);
+        if (st) document.getElementById('closePriceInput').value = st.history[st.history.length - 1];
+      });
+      document.getElementById('closeForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const ticker = document.getElementById('closeTickerSelect').value;
+        const price = parseFloat(document.getElementById('closePriceInput').value);
+        const st = stocks.find(s => s.ticker === ticker);
+        if (!st || isNaN(price) || price <= 0) return;
+        st.history.push(Number(price.toFixed(2)));
+        if (st.history.length > 30) st.history.shift();
+        saveStocks();
+        activeExchange = st.exchange; activeTicker = st.ticker;
+        renderExchangeTabs(); renderSelector(); renderActiveStock(); switchTab('dashboard');
+      });
+
+      renderExchangeTabs();
+      renderSelector();
+      renderActiveStock();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
