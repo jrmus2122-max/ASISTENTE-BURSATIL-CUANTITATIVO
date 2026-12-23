@@ -376,7 +376,13 @@
     <section id="viewOrders" class="hidden bv-surface rounded-3xl bg-[#111827] border border-[#1E293B] p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-base font-extrabold text-white">Mis Órdenes</h2>
-        <button type="button" data-view="newOrder" class="nav-item px-3.5 py-2 rounded-xl bg-[#14B8A6] text-[#06121A] text-xs font-extrabold">+ Nueva</button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-order-filter="all" class="order-filter-btn px-2.5 py-1.5 rounded-xl bg-[#14B8A6] text-[#06121A] text-[11px] font-extrabold">Todas</button>
+          <button type="button" data-order-filter="Abierta" class="order-filter-btn px-2.5 py-1.5 rounded-xl bg-[#0B1120] border border-[#334155] text-[11px] font-bold text-slate-300">Abierta</button>
+          <button type="button" data-order-filter="Ejecutada" class="order-filter-btn px-2.5 py-1.5 rounded-xl bg-[#0B1120] border border-[#334155] text-[11px] font-bold text-slate-300">Ejecutada</button>
+          <button type="button" data-order-filter="Cancelada" class="order-filter-btn px-2.5 py-1.5 rounded-xl bg-[#0B1120] border border-[#334155] text-[11px] font-bold text-slate-300">Cancelada</button>
+          <button type="button" data-view="newOrder" class="nav-item px-3.5 py-1.5 rounded-xl bg-[#14B8A6] text-[#06121A] text-xs font-extrabold">+ Nueva</button>
+        </div>
       </div>
       <div id="ordersList" class="space-y-2.5"></div>
     </section>
@@ -538,11 +544,7 @@
       BPV: { shares: 8, avgCost: 1520.00 },
       TPG: { shares: 90, avgCost: 10.90 }
     });
-    let orders = loadJson(ORDERS_KEY, [
-      { id: 1, ticker: 'IMP.B', side: 'Compra', type: 'Límite', qty: 6, price: 38.00, status: 'Abierta', date: '23/12/2026' },
-      { id: 2, ticker: 'TPG', side: 'Compra', type: 'Límite', qty: 90, price: 10.90, status: 'Ejecutada', date: '20/12/2026' },
-      { id: 3, ticker: 'BNC', side: 'Compra', type: 'Límite', qty: 2, price: 273.64, status: 'Ejecutada', date: '17/12/2026' }
-    ]);
+    let orders = loadJson(ORDERS_KEY, []);
     let cart = loadJson(CART_KEY, []);
     let funds = loadJson(FUNDS_KEY, { available: 118.54, blocked: 238.29 });
     let autoClosingState = loadJson(AUTO_CLOSING_KEY, { enabled: true, lastRun: null, updatedCount: 0 });
@@ -553,6 +555,7 @@
     let searchTerm = '';
     let orderSide = 'buy';
     let orderType = 'Límite';
+    let orderFilter = 'all';
     let jarvisMode = 'novato';
 
     let toastTimer;
@@ -879,21 +882,28 @@
     function renderOrders() {
       const list = document.getElementById('ordersList');
       if (!list) return;
-      list.innerHTML = orders.length ? orders.map(o => {
+      const filtered = orders.filter(o => orderFilter === 'all' || o.status === orderFilter);
+      list.innerHTML = filtered.length ? filtered.map(o => {
         const badgeCls = o.status === 'Ejecutada'
           ? 'bg-emerald-500/20 text-emerald-300'
           : o.status === 'Abierta'
             ? 'bg-amber-400/20 text-amber-300'
             : 'bg-slate-600/30 text-slate-300';
+        const cancelBtn = o.status === 'Abierta'
+          ? `<button type="button" data-cancel-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[10px] font-bold hover:bg-rose-500/30 transition">Cancelar</button>`
+          : '';
         return `<div class="rounded-2xl bg-[#0B1120] border border-[#1E293B] p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div>
             <span class="font-mono font-extrabold text-white">${o.ticker}</span>
             <span class="ml-2 px-2 py-0.5 rounded-lg bg-[#1E293B] text-[10px] font-bold text-[#2DD4BF]">${o.side} · ${o.type}</span>
             <div class="text-slate-400 mt-1">${o.qty} acc. × ${fmtBs(o.price)} · ${o.date}</div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${badgeCls}">${o.status}</span>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${badgeCls}">${o.status}</span>
+            ${cancelBtn}
+          </div>
         </div>`;
-      }).join('') : '<div class="text-xs text-slate-400">Sin órdenes registradas.</div>';
+      }).join('') : '<div class="text-xs text-slate-400">Sin órdenes en este filtro.</div>';
     }
 
     function renderFunds() {
@@ -909,22 +919,32 @@
       list.innerHTML = cart.length ? cart.map((c, idx) => `
         <div class="rounded-2xl bg-[#0B1120] border border-[#1E293B] p-3 flex items-center justify-between gap-2">
           <div>
-            <div class="font-mono font-bold text-white">${c.ticker} · ${c.side} (${c.type})</div>
-            <div class="text-slate-400">${c.qty} acc. × ${fmtBs(c.price)} = ${fmtBs(c.qty * c.price)}</div>
+            <span class="font-mono font-extrabold text-white">${c.ticker}</span>
+            <span class="ml-2 text-slate-400">${c.side} · ${c.type} · ${c.qty} acc. × ${fmtBs(c.price)}</span>
           </div>
-          <button type="button" data-remove-cart="${idx}" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Quitar</button>
+          <button type="button" data-remove-cart="${idx}" class="text-rose-400 font-bold text-xs">Quitar</button>
         </div>
-      `).join('') : '<div class="text-slate-400 py-4 text-center">Tu carrito está vacío. Crea una orden para agregarla aquí.</div>';
+      `).join('') : '<div class="text-slate-400">Tu carrito está vacío.</div>';
       updateCartBadges();
     }
 
-    function appendJarvisMsg(text, from = 'ai') {
+    function appendJarvisMsg(text, from = 'ai', highlight = '') {
       const box = document.getElementById('jarvisMessages');
       if (!box) return;
-      const cls = from === 'user'
-        ? 'ml-auto bg-[#14B8A6] text-[#06121A] font-semibold'
-        : 'bg-[#0B1120] border border-[#1E293B] text-slate-200';
-      box.innerHTML += `<div class="max-w-[88%] rounded-2xl px-3 py-2 ${cls}">${text}</div>`;
+      const bubble = document.createElement('div');
+      bubble.className = from === 'user'
+        ? 'ml-auto max-w-[88%] rounded-2xl px-3 py-2 bg-[#14B8A6] text-[#06121A] font-semibold break-words'
+        : 'max-w-[88%] rounded-2xl px-3 py-2 bg-[#0B1120] border border-[#1E293B] text-slate-200 break-words';
+      bubble.appendChild(document.createTextNode(String(text || '')));
+      if (highlight) {
+        const badge = document.createElement('span');
+        badge.className = highlight === 'COMPRA'
+          ? 'ml-1.5 inline-block px-1.5 py-0.5 rounded bg-[#14B8A6]/20 text-[#2DD4BF] font-mono text-[10px] font-extrabold'
+          : 'ml-1.5 inline-block px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-mono text-[10px] font-extrabold';
+        badge.textContent = String(highlight);
+        bubble.appendChild(badge);
+      }
+      box.appendChild(bubble);
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1067,16 +1087,73 @@
 
       document.getElementById('submitCartBtn')?.addEventListener('click', () => {
         if (!cart.length) return showToast('El carrito está vacío.');
+
+        let neededCash = 0;
+        const tempHoldings = JSON.parse(JSON.stringify(holdings));
+        for (const c of cart) {
+          const total = Number(c.qty) * Number(c.price);
+          if (c.side === 'Compra') {
+            neededCash += total;
+          } else {
+            const pos = tempHoldings[c.ticker];
+            if (!pos || Number(pos.shares) < Number(c.qty)) {
+              return showToast(`Títulos insuficientes de ${c.ticker} para vender.`);
+            }
+            pos.shares = Number(pos.shares) - Number(c.qty);
+          }
+        }
+        if (neededCash > Number(funds.available || 0)) {
+          return showToast(`Saldo insuficiente. Necesitas ${fmtBs(neededCash)}.`);
+        }
+
         const today = new Date().toLocaleDateString('es-VE');
         cart.forEach(c => {
-          orders.unshift({ id: Date.now() + Math.random(), ...c, status: 'Abierta', date: today });
+          const total = Number(c.qty) * Number(c.price);
+          if (c.side === 'Compra') {
+            funds.available = Number((funds.available - total).toFixed(2));
+            funds.blocked = Number((funds.blocked + total).toFixed(2));
+          } else {
+            holdings[c.ticker].shares = Number((holdings[c.ticker].shares - c.qty).toFixed(4));
+          }
+          orders.unshift({ id: Date.now() + Math.random(), ...c, total, status: 'Abierta', date: today });
         });
+
         cart = [];
+        saveJson(FUNDS_KEY, funds);
+        saveJson(HOLDINGS_KEY, holdings);
         saveJson(ORDERS_KEY, orders);
         saveJson(CART_KEY, cart);
         updateCartBadges();
-        showToast('Órdenes enviadas y registradas en Mis Órdenes.');
+        showToast('Órdenes enviadas, saldo actualizado y registradas en Mis Órdenes.');
         setView('orders');
+      });
+
+      document.querySelectorAll('.order-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          orderFilter = btn.dataset.orderFilter || 'all';
+          document.querySelectorAll('.order-filter-btn').forEach(b => {
+            const active = b === btn;
+            b.className = `order-filter-btn px-2.5 py-1.5 rounded-xl text-[11px] ${active ? 'bg-[#14B8A6] text-[#06121A] font-extrabold' : 'bg-[#0B1120] border border-[#334155] font-bold text-slate-300'}`;
+          });
+          renderOrders();
+        });
+      });
+
+      document.getElementById('ordersList')?.addEventListener('click', e => {
+        const idAttr = e.target.closest?.('[data-cancel-order]')?.getAttribute('data-cancel-order');
+        if (!idAttr) return;
+        const target = orders.find(o => String(o.id) === String(idAttr));
+        if (!target || target.status !== 'Abierta') return;
+        target.status = 'Cancelada';
+        if (target.side === 'Compra') {
+          const release = Number(target.total || target.qty * target.price || 0);
+          funds.blocked = Math.max(0, Number((funds.blocked - release).toFixed(2)));
+          funds.available = Number((funds.available + release).toFixed(2));
+          saveJson(FUNDS_KEY, funds);
+        }
+        saveJson(ORDERS_KEY, orders);
+        renderOrders();
+        showToast(`Orden de ${target.ticker} cancelada.`);
       });
 
       document.getElementById('fundDepositBtn')?.addEventListener('click', () => {
@@ -1121,9 +1198,9 @@
         if (found) {
           const m = calcMetrics(found);
           const reply = jarvisMode === 'pro'
-            ? `${found.ticker}: Spot ${fmtBs(found.price)} | SMA20 ${fmtBs(m.sma20)} | Obj −5% ${fmtBs(m.targetBuy)} | Δ ${m.diffPct.toFixed(2)}% | Señal: ${m.signal}.`
-            : `${found.ticker} está en ${fmtBs(found.price)}. Su promedio de 20 días es ${fmtBs(m.sma20)}, así que la señal actual es **${m.signal}**.`;
-          appendJarvisMsg(reply, 'ai');
+            ? `${found.ticker}: Spot ${fmtBs(found.price)} | SMA20 ${fmtBs(m.sma20)} | Obj −5% ${fmtBs(m.targetBuy)} | Δ ${m.diffPct.toFixed(2)}% | Señal:`
+            : `${found.ticker} está en ${fmtBs(found.price)}. Su promedio de 20 días es ${fmtBs(m.sma20)}, señal actual:`;
+          appendJarvisMsg(reply, 'ai', m.signal);
         } else {
           appendJarvisMsg('Indícame un ticker del catálogo Mercosur (por ejemplo BNC, BPV, BVCC, EFE o TPG) para analizarlo.', 'ai');
         }
